@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: homehub-backend
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/homehub;AUTO_SERVER=TRUE;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+
+homehub:
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
+  rate-limit:
+    max-requests-per-window: ${RATE_LIMIT_MAX:180}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:900}

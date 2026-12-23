@@ -1,215 +1,184 @@
-import { supabase, isLiveMode } from './supabase.js';
+import { apiRequest } from './apiClient.js';
 import { properties as defaultProperties } from '../data/properties.js';
+import { advisors as defaultAdvisors } from '../data/advisors.js';
 
+/**
+ * Data access layer backed by the Java Spring Boot REST API (/api/*).
+ * Falls back cleanly to local seed data only when the backend is unreachable.
+ */
 export const dbService = {
-  /**
-   * Fetch all properties from Supabase or default catalog
-   */
-  async getProperties() {
-    if (isLiveMode) {
-      try {
-        const { data, error } = await supabase
-          .from('properties')
-          .select('*')
-          .order('created_at', { ascending: false });
+  async getProperties(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.keyword) params.set('keyword', filters.keyword);
+    if (filters.type && filters.type !== 'All') params.set('type', filters.type);
+    if (filters.minPrice) params.set('minPrice', String(filters.minPrice));
+    if (filters.maxPrice && filters.maxPrice < 30000000) params.set('maxPrice', String(filters.maxPrice));
+    if (filters.beds && filters.beds !== 'Any') params.set('beds', String(filters.beds));
+    if (filters.sortBy) params.set('sortBy', filters.sortBy);
 
-        if (error) throw error;
-        if (data && data.length > 0) {
-          // Normalize column names if needed
-          return data.map(p => ({
-            id: p.id,
-            title: p.title,
-            price: Number(p.price),
-            priceFormatted: p.price_formatted || `$${Number(p.price).toLocaleString()}`,
-            location: p.location,
-            city: p.city,
-            neighborhood: p.neighborhood,
-            beds: p.beds,
-            baths: p.baths,
-            sqft: p.sqft,
-            lotSize: p.lot_size,
-            type: p.type,
-            status: p.status,
-            tag: p.tag,
-            description: p.description,
-            mainImage: p.main_image,
-            gallery: p.gallery || [],
-            amenities: p.amenities || [],
-            specifications: p.specifications || {}
-          }));
-        }
-      } catch (err) {
-        console.warn('Failed to fetch properties from Supabase, using local catalog:', err);
+    const qs = params.toString();
+    try {
+      const rows = await apiRequest(`/properties${qs ? `?${qs}` : ''}`);
+      if (Array.isArray(rows) && rows.length > 0) {
+        return rows;
       }
+    } catch (err) {
+      console.warn('Spring Boot API unavailable for properties, using local catalog:', err.message);
     }
 
     return defaultProperties;
   },
 
-  /**
-   * Save a newly listed property
-   */
-  async createProperty(propertyData, userId = null) {
-    if (isLiveMode) {
-      try {
-        const row = {
-          id: 'prop-' + Date.now(),
-          title: propertyData.title || propertyData.address,
-          price: propertyData.price || 15000000,
-          price_formatted: propertyData.priceFormatted || `$${(propertyData.price || 15000000).toLocaleString()}`,
-          location: propertyData.address + (propertyData.city ? `, ${propertyData.city}` : ''),
-          city: propertyData.city || 'Los Angeles',
-          neighborhood: propertyData.city || 'Bel Air',
-          beds: propertyData.beds || 5,
-          baths: propertyData.baths || 6,
-          sqft: propertyData.sqft || 7500,
-          lot_size: propertyData.lotSize || '1.0 Acre',
-          type: propertyData.type || 'Villa',
-          status: 'Active',
-          description: propertyData.description || 'Exclusive luxury architectural estate.',
-          main_image: propertyData.mainImage || 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=85',
-          amenities: propertyData.amenities || [],
-          created_by: userId
-        };
-
-        const { data, error } = await supabase
-          .from('properties')
-          .insert([row])
-          .select();
-
-        if (error) throw error;
-        return data?.[0] || row;
-      } catch (err) {
-        console.warn('Supabase createProperty error, fallback to local:', err);
+  async getAdvisors() {
+    try {
+      const rows = await apiRequest('/advisors');
+      if (Array.isArray(rows) && rows.length > 0) {
+        return rows;
       }
+    } catch (err) {
+      console.warn('Spring Boot API unavailable for advisors, using local roster:', err.message);
     }
+    return defaultAdvisors;
+  },
 
-    // Fallback: local memory
-    return {
-      id: 'prop-' + Date.now(),
+  async createProperty(propertyData) {
+    const payload = {
       title: propertyData.title || propertyData.address,
-      ...propertyData
+      tagline: propertyData.tagline || 'Private architectural residence',
+      price: Number(propertyData.price) || 8500000,
+      location: propertyData.address
+        ? `${propertyData.address}${propertyData.city ? `, ${propertyData.city}` : ''}`
+        : (propertyData.location || 'Private Location'),
+      city: propertyData.city || 'Los Angeles',
+      neighborhood: propertyData.neighborhood || propertyData.city || 'Bel Air',
+      type: propertyData.type || 'Villa',
+      beds: Number(propertyData.beds) || 5,
+      baths: Number(propertyData.baths) || 6,
+      sqft: Number(propertyData.sqft) || 6500,
+      lotSize: propertyData.lotSize || '1.0 Acre',
+      yearBuilt: Number(propertyData.yearBuilt) || 2024,
+      description: propertyData.description || 'Privately represented residence.',
+      mainImage: propertyData.mainImage || '',
+      amenities: propertyData.amenities || []
     };
+
+    try {
+      return await apiRequest('/properties', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.warn('Spring Boot API createProperty failed, storing locally:', err.message);
+      return {
+        id: 'prop-' + Date.now(),
+        priceFormatted: `$${payload.price.toLocaleString()}`,
+        status: 'Active',
+        badge: 'NEW',
+        gallery: payload.mainImage ? [payload.mainImage] : [],
+        highlights: [],
+        telemetry: {
+          energyEfficiency: 'Pending Assessment',
+          solarOutput: 'Pending Review',
+          hvacStatus: 'Standard Multi-Zone',
+          securityZones: 'Private Perimeter'
+        },
+        ...payload
+      };
+    }
   },
 
-  /**
-   * Fetch user favorites from Supabase
-   */
+  async estimateValuation({ city, type, sqft, amenityCount, yearBuilt }) {
+    try {
+      return await apiRequest('/valuations/estimate', {
+        method: 'POST',
+        body: JSON.stringify({
+          city: city || 'Los Angeles',
+          type: type || 'Villa',
+          sqft: Number(sqft) || 6500,
+          amenityCount: Number(amenityCount) || 0,
+          yearBuilt: Number(yearBuilt) || 2024
+        })
+      });
+    } catch {
+      const rateByType = { Penthouse: 1850, Waterfront: 1600, Villa: 1380, 'Modern Estate': 1420 };
+      const baseRate = rateByType[type] || 1250;
+      const estimatedValue = Math.round((sqft * baseRate + amenityCount * 285000) / 25000) * 25000;
+      return {
+        lowEstimate: Math.round((estimatedValue * 0.92) / 25000) * 25000,
+        estimatedValue,
+        highEstimate: Math.round((estimatedValue * 1.1) / 25000) * 25000,
+        pricePerSqft: Math.round(estimatedValue / Math.max(sqft, 1)),
+        comparableCount: 0,
+        methodology: 'Local benchmark estimate (connect backend for comparable regression)',
+        factors: []
+      };
+    }
+  },
+
   async getUserFavorites(userId) {
-    if (!userId) return null;
-
-    if (isLiveMode) {
-      try {
-        const { data, error } = await supabase
-          .from('favorites')
-          .select('property_id')
-          .eq('user_id', userId);
-
-        if (error) throw error;
-        return data.map(item => item.property_id);
-      } catch (err) {
-        console.warn('Supabase fetch favorites error:', err);
-      }
+    try {
+      const ids = await apiRequest('/favorites', {
+        headers: userId ? { 'X-Client-Key': String(userId) } : undefined
+      });
+      return Array.isArray(ids) ? ids : [];
+    } catch {
+      return null;
     }
-
-    return null;
   },
 
-  /**
-   * Add a property to user favorites
-   */
   async addFavorite(userId, propertyId) {
-    if (!userId) return;
-
-    if (isLiveMode) {
-      try {
-        const { error } = await supabase
-          .from('favorites')
-          .upsert([{ user_id: userId, property_id: propertyId }], { onConflict: 'user_id,property_id' });
-
-        if (error) throw error;
-      } catch (err) {
-        console.warn('Supabase add favorite error:', err);
-      }
+    try {
+      await apiRequest(`/favorites/${encodeURIComponent(propertyId)}`, {
+        method: 'POST',
+        headers: userId ? { 'X-Client-Key': String(userId) } : undefined
+      });
+    } catch (err) {
+      console.warn('Favorite sync error:', err.message);
     }
   },
 
-  /**
-   * Remove a property from user favorites
-   */
   async removeFavorite(userId, propertyId) {
-    if (!userId) return;
-
-    if (isLiveMode) {
-      try {
-        const { error } = await supabase
-          .from('favorites')
-          .delete()
-          .match({ user_id: userId, property_id: propertyId });
-
-        if (error) throw error;
-      } catch (err) {
-        console.warn('Supabase remove favorite error:', err);
-      }
+    try {
+      await apiRequest(`/favorites/${encodeURIComponent(propertyId)}`, {
+        method: 'DELETE',
+        headers: userId ? { 'X-Client-Key': String(userId) } : undefined
+      });
+    } catch (err) {
+      console.warn('Favorite remove sync error:', err.message);
     }
   },
 
-  /**
-   * Book a private tour in Supabase
-   */
-  async bookTour(tourDetails, userId = null) {
-    if (isLiveMode) {
-      try {
-        const row = {
-          user_id: userId || null,
-          property_id: tourDetails.propertyId || 'prop-bel-air-1240',
-          property_title: tourDetails.propertyTitle || 'Luxury Estate Showing',
-          full_name: tourDetails.name || 'Private Guest',
-          email: tourDetails.email,
-          phone: tourDetails.phone || null,
-          tour_date: tourDetails.date || new Date().toISOString().split('T')[0],
-          tour_time: tourDetails.time || '14:00',
-          tour_type: tourDetails.type || 'VIP In-Person Showing',
-          notes: tourDetails.notes || '',
-          status: 'confirmed'
-        };
+  async bookTour(tourDetails) {
+    const payload = {
+      propertyId: tourDetails.propertyId || 'prop-bel-air-1240',
+      propertyTitle: tourDetails.propertyTitle || 'Private Estate Showing',
+      fullName: tourDetails.name || tourDetails.fullName || 'Private Guest',
+      email: tourDetails.email,
+      phone: tourDetails.phone || null,
+      tourDate: tourDetails.date || tourDetails.tourDate || new Date(Date.now() + 86400000).toISOString().split('T')[0],
+      tourTime: tourDetails.time || tourDetails.tourTime || '14:00',
+      tourType: tourDetails.type || tourDetails.tourType || 'Private In-Person Showing',
+      notes: tourDetails.notes || ''
+    };
 
-        const { data, error } = await supabase
-          .from('booked_tours')
-          .insert([row])
-          .select();
-
-        if (error) throw error;
-        return data?.[0] || row;
-      } catch (err) {
-        console.warn('Supabase bookTour error:', err);
-      }
+    try {
+      return await apiRequest('/tours', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.warn('Spring Boot API tour booking failed, kept locally:', err.message);
+      return tourDetails;
     }
-
-    return tourDetails;
   },
 
-  /**
-   * Fetch tours for authenticated user
-   */
-  async getUserTours(userId) {
-    if (!userId) return [];
-
-    if (isLiveMode) {
-      try {
-        const { data, error } = await supabase
-          .from('booked_tours')
-          .select('*')
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-        return data || [];
-      } catch (err) {
-        console.warn('Supabase getUserTours error:', err);
-      }
+  async getUserTours(email) {
+    try {
+      const qs = email ? `?email=${encodeURIComponent(email)}` : '';
+      const rows = await apiRequest(`/tours${qs}`);
+      return Array.isArray(rows) ? rows : [];
+    } catch {
+      return [];
     }
-
-    return [];
   }
 };

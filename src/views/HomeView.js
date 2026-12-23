@@ -4,7 +4,7 @@ import { advisors } from '../data/advisors.js';
 import { renderPropertyCard, wirePropertyCardEvents } from '../utils/propertyCard.js';
 
 export function renderHomeView(container) {
-  const featuredProperties = properties.filter(p => p.featured);
+  const featuredProperties = store.state.properties.filter(p => p.featured);
 
   const html = `
     <div class="relative min-h-screen pt-20">
@@ -16,34 +16,33 @@ export function renderHomeView(container) {
         </div>
 
         <div class="relative z-10 max-w-6xl mx-auto text-center">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card border-secondary/40 text-secondary text-xs uppercase font-bold tracking-widest mb-6 animate-float">
-            <span class="w-2 h-2 rounded-full bg-secondary"></span>
-            3D-Verified Luxury Real Estate
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded border border-secondary/35 text-secondary text-[10px] uppercase font-medium tracking-[0.2em] mb-7 bg-black/35">
+            Los Angeles &middot; New York &middot; Miami &middot; Aspen &middot; Dubai &middot; Antibes
           </div>
 
-          <h1 class="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold text-white leading-[1.1] mb-6 tracking-tight drop-shadow-2xl">
-            Find Your <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-primary to-secondary glow-text">Perfect Home</span>
+          <h1 class="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-normal text-white leading-[1.08] mb-6 tracking-tight">
+            Architectural Homes, <br/><span class="italic text-secondary">Privately Represented</span>
           </h1>
 
-          <p class="font-body text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-            Exceptional luxury estates with verified 3D digital twins, live IoT telemetry, and dedicated private buyer representation.
+          <p class="font-body text-sm sm:text-base md:text-lg text-primary/80 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
+            Selected residences across six international markets, documented with measured 3D models and represented directly by our senior partners.
           </p>
 
           <!-- Search Bar -->
-          <div class="glass-panel-heavy p-3 sm:p-4 rounded-3xl max-w-4xl mx-auto shadow-2xl border border-white/15 neon-glow relative">
+          <div class="glass-panel-heavy p-3 rounded-lg max-w-4xl mx-auto border border-white/15">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-              <div class="flex items-center gap-3 px-4 py-3 bg-surface-high/60 rounded-2xl border border-white/5 focus-within:border-secondary/50">
+              <div class="flex items-center gap-3 px-4 py-3 bg-surface-high rounded border border-white/5 focus-within:border-secondary/50">
                 <span class="material-symbols-outlined text-secondary">location_on</span>
                 <div class="text-left w-full">
-                  <label class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Location</label>
+                  <label class="block text-[10px] text-gray-400 font-medium uppercase tracking-wider">Location</label>
                   <input type="text" id="hero-location-input" placeholder="Bel Air, Manhattan, Miami..." class="w-full bg-transparent text-xs sm:text-sm text-white focus:outline-none placeholder-gray-500">
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 px-4 py-3 bg-surface-high/60 rounded-2xl border border-white/5 focus-within:border-secondary/50">
+              <div class="flex items-center gap-3 px-4 py-3 bg-surface-high rounded border border-white/5 focus-within:border-secondary/50">
                 <span class="material-symbols-outlined text-secondary">domain</span>
                 <div class="text-left w-full">
-                  <label class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Property Type</label>
+                  <label class="block text-[10px] text-gray-400 font-medium uppercase tracking-wider">Property Type</label>
                   <select id="hero-type-select" class="w-full bg-transparent text-xs sm:text-sm text-white focus:outline-none cursor-pointer">
                     <option value="All" class="bg-surface-high text-white">All Types</option>
                     <option value="Villa" class="bg-surface-high text-white">Villa</option>
@@ -54,9 +53,9 @@ export function renderHomeView(container) {
                 </div>
               </div>
 
-              <button id="hero-search-btn" class="w-full h-full py-4 btn-primary rounded-2xl text-xs md:text-sm font-bold tracking-widest flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(68,226,205,0.4)]">
-                <span class="material-symbols-outlined text-[20px]">search</span>
-                Search Estates
+              <button id="hero-search-btn" class="w-full h-full py-4 btn-primary text-xs font-semibold tracking-widest flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">search</span>
+                Search Listings
               </button>
             </div>
           </div>
@@ -76,21 +75,21 @@ export function renderHomeView(container) {
       <!-- Stats Bar -->
       <section class="py-12 border-y border-white/10 bg-surface-low/60 relative">
         <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div class="glass-card p-6 rounded-2xl">
-            <h3 class="font-display text-4xl sm:text-5xl font-extrabold text-secondary mb-1 glow-text">10k+</h3>
-            <p class="text-xs uppercase tracking-widest font-semibold text-gray-400">Properties Closed</p>
+          <div class="p-6 border-r border-white/5 last:border-r-0">
+            <h3 class="font-display text-3xl sm:text-4xl font-medium text-secondary mb-1">1,400+</h3>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Closings Since 2012</p>
           </div>
-          <div class="glass-card p-6 rounded-2xl">
-            <h3 class="font-display text-4xl sm:text-5xl font-extrabold text-secondary mb-1 glow-text">$4.2B</h3>
-            <p class="text-xs uppercase tracking-widest font-semibold text-gray-400">Total Volume</p>
+          <div class="p-6 border-r border-white/5 last:border-r-0">
+            <h3 class="font-display text-3xl sm:text-4xl font-medium text-secondary mb-1">$4.2B</h3>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Lifetime Volume</p>
           </div>
-          <div class="glass-card p-6 rounded-2xl">
-            <h3 class="font-display text-4xl sm:text-5xl font-extrabold text-secondary mb-1 glow-text">240</h3>
-            <p class="text-xs uppercase tracking-widest font-semibold text-gray-400">Expert Advisors</p>
+          <div class="p-6 border-r border-white/5 last:border-r-0">
+            <h3 class="font-display text-3xl sm:text-4xl font-medium text-secondary mb-1">6</h3>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Regional Offices</p>
           </div>
-          <div class="glass-card p-6 rounded-2xl">
-            <h3 class="font-display text-4xl sm:text-5xl font-extrabold text-secondary mb-1 glow-text">100%</h3>
-            <p class="text-xs uppercase tracking-widest font-semibold text-gray-400">3D Twin Verified</p>
+          <div class="p-6">
+            <h3 class="font-display text-3xl sm:text-4xl font-medium text-secondary mb-1">42%</h3>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Off-Market Sales</p>
           </div>
         </div>
       </section>
@@ -186,10 +185,10 @@ export function renderHomeView(container) {
             <div class="glass-card rounded-3xl p-6 flex flex-col justify-between group border-white/10 hover:border-secondary/40">
               <div class="text-center mb-6">
                 <div class="relative w-28 h-28 mx-auto mb-4">
-                  <img src="${adv.image}" alt="${adv.name}" class="w-full h-full object-cover rounded-full border-2 border-secondary/60 p-1 group-hover:scale-105 transition-transform">
-                  <div class="absolute bottom-0 right-0 p-1.5 rounded-full bg-secondary text-black shadow-lg">
-                    <span class="material-symbols-outlined text-xs">verified</span>
-                  </div>
+                  ${adv.image
+                    ? `<img src="${adv.image}" alt="${adv.name}" class="w-full h-full object-cover rounded-full border border-secondary/50 p-0.5">`
+                    : `<div class="w-full h-full rounded-full border border-secondary/40 bg-surface-high flex items-center justify-center font-display text-2xl text-secondary">${adv.name.split(' ').map(n => n[0]).join('')}</div>`
+                  }
                 </div>
                 <h3 class="font-display text-xl font-bold text-white">${adv.name}</h3>
                 <p class="text-xs text-secondary font-semibold">${adv.title}</p>
@@ -217,7 +216,7 @@ export function renderHomeView(container) {
           <span class="text-secondary text-xs uppercase font-bold tracking-widest block">Get Started</span>
           <h2 class="font-display text-3xl sm:text-5xl font-bold text-white">Ready to Buy or Sell?</h2>
           <p class="text-gray-300 font-light text-sm md:text-base max-w-xl mx-auto">
-            Work with our advisors to find your next property or list yours — backed by AI valuations and global reach.
+            Speak directly with a partner to arrange a private showing or request a confidential market valuation.
           </p>
           <div class="pt-4 flex flex-wrap justify-center gap-4">
             <button class="btn-primary px-8 py-4 text-xs font-bold tracking-widest" id="cta-list-property-btn">

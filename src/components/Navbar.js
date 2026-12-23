@@ -6,40 +6,37 @@ export function renderNavbar(container) {
   const user = state.user;
 
   const html = `
-    <nav class="fixed top-0 left-0 right-0 w-full z-50 glass-panel shadow-2xl h-20 transition-all duration-300 border-b border-white/10" id="main-nav">
+    <nav class="fixed top-0 left-0 right-0 w-full z-50 glass-panel h-20 transition-all duration-300 border-b border-white/10" id="main-nav">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center h-full">
         <!-- Logo -->
         <div class="flex items-center gap-6 md:gap-8">
-          <a href="#home" class="flex items-center gap-2 group cursor-pointer" data-route="home">
-            <span class="font-display text-2xl md:text-3xl font-bold tracking-tight text-white glow-text group-hover:text-secondary transition-colors">Home<span class="text-secondary">Hub</span></span>
-            <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full border border-secondary/40 text-secondary bg-secondary/10">Ultra-Prime</span>
+          <a href="#home" class="flex items-center gap-2.5 group cursor-pointer" data-route="home">
+            <span class="font-display text-2xl md:text-3xl font-semibold tracking-tight text-white group-hover:text-secondary transition-colors">Home<span class="text-secondary">Hub</span></span>
+            <span class="hidden sm:inline-block text-[10px] uppercase font-medium tracking-[0.2em] text-gray-400 border-l border-white/15 pl-2.5">Estates</span>
           </a>
 
           <!-- Desktop Navigation -->
-          <div class="hidden lg:flex items-center gap-6 text-sm font-medium">
-            <button class="nav-link ${state.currentRoute === 'home' ? 'text-secondary border-b-2 border-secondary font-semibold' : 'text-gray-300 hover:text-secondary'} py-2 transition-all cursor-pointer" data-route="home">
+          <div class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.14em] font-medium">
+            <button class="nav-link ${state.currentRoute === 'home' ? 'text-secondary border-b border-secondary' : 'text-gray-300 hover:text-white'} py-2 transition-colors cursor-pointer" data-route="home">
               Home
             </button>
-            <button class="nav-link ${state.currentRoute === 'browse' ? 'text-secondary border-b-2 border-secondary font-semibold' : 'text-gray-300 hover:text-secondary'} py-2 transition-all cursor-pointer" data-route="browse">
-              Browse Estates
+            <button class="nav-link ${state.currentRoute === 'browse' ? 'text-secondary border-b border-secondary' : 'text-gray-300 hover:text-white'} py-2 transition-colors cursor-pointer" data-route="browse">
+              Properties
             </button>
-            <button class="nav-link ${state.currentRoute === 'digital-twin' ? 'text-secondary border-b-2 border-secondary font-semibold' : 'text-gray-300 hover:text-secondary'} py-2 transition-all flex items-center gap-1.5 cursor-pointer" data-route="digital-twin">
-              <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
-              3D Digital Twin
+            <button class="nav-link ${state.currentRoute === 'digital-twin' ? 'text-secondary border-b border-secondary' : 'text-gray-300 hover:text-white'} py-2 transition-colors cursor-pointer" data-route="digital-twin">
+              3D Tour
             </button>
-            <button class="nav-link ${state.currentRoute === 'advisors' ? 'text-secondary border-b-2 border-secondary font-semibold' : 'text-gray-300 hover:text-secondary'} py-2 transition-all cursor-pointer" data-route="advisors">
-              Elite Advisors
+            <button class="nav-link ${state.currentRoute === 'advisors' ? 'text-secondary border-b border-secondary' : 'text-gray-300 hover:text-white'} py-2 transition-colors cursor-pointer" data-route="advisors">
+              Advisors
             </button>
           </div>
         </div>
 
         <!-- Action Controls -->
         <div class="flex items-center gap-2 sm:gap-3 md:gap-4">
-          <!-- Live Analytics Tracker Trigger -->
-          <button class="p-2 sm:p-2.5 rounded-full glass-card text-emerald-400 hover:text-emerald-300 hover:border-emerald-400/50 relative transition-all cursor-pointer group flex items-center justify-center" id="nav-tracker-btn" title="Live Visitor & Login Tracker">
-            <span class="material-symbols-outlined text-[18px] sm:text-[20px]">monitoring</span>
-            <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+          <!-- Site Activity Trigger -->
+          <button class="p-2 rounded-md border border-white/10 text-gray-300 hover:text-secondary hover:border-secondary/50 transition-colors cursor-pointer flex items-center justify-center" id="nav-tracker-btn" title="Activity & Traffic Summary">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span>
           </button>
 
           <!-- Search Button -->
@@ -54,9 +51,8 @@ export function renderNavbar(container) {
           </button>
 
           <!-- List Property CTA -->
-          <button class="hidden md:flex btn-primary px-4 lg:px-5 py-2 lg:py-2.5 text-xs font-bold tracking-wider rounded-full shadow-[0_0_20px_rgba(68,226,205,0.3)] hover:shadow-[0_0_30px_rgba(68,226,205,0.6)] cursor-pointer" data-route="list-property">
-            <span class="material-symbols-outlined text-[18px]">add_home</span>
-            LIST PROPERTY
+          <button class="hidden md:flex btn-primary px-4 lg:px-5 py-2 text-[11px] font-semibold tracking-wider cursor-pointer" data-route="list-property">
+            List a Property
           </button>
 
           <!-- Authentication Profile / Sign In -->
@@ -79,8 +75,8 @@ export function renderNavbar(container) {
                   <p class="font-bold text-white truncate">${user.fullName || 'HomeHub Member'}</p>
                   <p class="text-[10px] text-gray-400 truncate">${user.email}</p>
                   <div class="mt-1 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Active Session</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    <span class="text-[10px] text-tertiary font-medium uppercase tracking-wider">Signed In</span>
                   </div>
                 </div>
                 <button class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-emerald-300 hover:text-emerald-200 flex items-center gap-2.5 cursor-pointer transition-colors" id="nav-dropdown-tracker">
@@ -126,13 +122,13 @@ export function renderNavbar(container) {
           <button class="text-left py-2 ${state.currentRoute === 'home' ? 'text-secondary font-bold' : 'text-gray-300'}" data-route="home">Home</button>
           <button class="text-left py-2 ${state.currentRoute === 'browse' ? 'text-secondary font-bold' : 'text-gray-300'}" data-route="browse">Browse Estates</button>
           <button class="text-left py-2 ${state.currentRoute === 'digital-twin' ? 'text-secondary font-bold' : 'text-gray-300'} flex items-center gap-2" data-route="digital-twin">
-            <span class="w-2 h-2 rounded-full bg-secondary"></span> 3D Digital Twin Experience
+            3D Tour
           </button>
-          <button class="text-left py-2 ${state.currentRoute === 'advisors' ? 'text-secondary font-bold' : 'text-gray-300'}" data-route="advisors">Elite Advisors</button>
-          <button class="text-left py-2 ${state.currentRoute === 'list-property' ? 'text-secondary font-bold' : 'text-gray-300'}" data-route="list-property">List Your Property</button>
+          <button class="text-left py-2 ${state.currentRoute === 'advisors' ? 'text-secondary font-semibold' : 'text-gray-300'}" data-route="advisors">Advisors</button>
+          <button class="text-left py-2 ${state.currentRoute === 'list-property' ? 'text-secondary font-semibold' : 'text-gray-300'}" data-route="list-property">List a Property</button>
           
-          <button class="text-left py-2 text-emerald-400 font-bold flex items-center gap-2" id="mobile-tracker-btn">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Visitor Tracker
+          <button class="text-left py-2 text-secondary font-medium flex items-center gap-2" id="mobile-tracker-btn">
+            Activity &amp; Traffic Log
           </button>
 
           ${user ? `

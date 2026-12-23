@@ -5,8 +5,8 @@ import { sanitizeText, sanitizeEmail } from '../utils/sanitize.js';
 const MOCK_USERS_KEY = 'homehub_mock_users';
 const MOCK_SESSION_KEY = 'homehub_mock_session';
 
-// Cryptographic Salt for Local Password Hashing
-const SECURITY_SALT = 'homehub_vibe_sec_2026_salt_9x9';
+// Local password hash salt for offline preview accounts
+const SECURITY_SALT = 'homehub_local_auth_salt_2026';
 
 /**
  * Hash password securely using Web Crypto API SHA-256

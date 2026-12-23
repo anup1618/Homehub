@@ -1,4 +1,4 @@
-import { supabase, isLiveMode } from './supabase.js';
+import { apiRequest } from './apiClient.js';
 
 const LOCAL_VISITS_KEY = 'homehub_analytics_visits';
 const LOCAL_AUTH_LOGS_KEY = 'homehub_analytics_auth_logs';
@@ -88,25 +88,22 @@ export const analyticsService = {
     local.unshift(visitRecord);
     saveLocalVisits(local);
 
-    // Sync to Supabase if live mode
-    if (isLiveMode) {
-      try {
-        await supabase.from('page_visits').insert([{
-          session_id: visitRecord.session_id,
-          user_id: visitRecord.user_id,
-          user_email: visitRecord.user_email,
-          user_name: visitRecord.user_name,
-          page_path: visitRecord.page_path,
-          page_title: visitRecord.page_title,
-          property_id: visitRecord.property_id,
-          property_title: visitRecord.property_title,
+    // Sync page visit to Java Spring Boot backend
+    try {
+      await apiRequest('/analytics/visits', {
+        method: 'POST',
+        body: JSON.stringify({
+          sessionId: visitRecord.session_id,
+          userEmail: visitRecord.user_email,
+          pagePath: visitRecord.page_path,
+          propertyId: visitRecord.property_id,
+          propertyTitle: visitRecord.property_title,
           referrer: visitRecord.referrer,
-          device_type: visitRecord.device_type,
-          user_agent: visitRecord.user_agent
-        }]);
-      } catch (err) {
-        console.warn('Analytics page_visit sync warning:', err);
-      }
+          deviceType: visitRecord.device_type
+        })
+      });
+    } catch {
+      // Kept in localStorage when backend is offline
     }
 
     return visitRecord;
@@ -133,29 +130,6 @@ export const analyticsService = {
     localLogs.unshift(authLog);
     saveLocalAuthLogs(localLogs);
 
-    // Sync to Supabase if live
-    if (isLiveMode) {
-      try {
-        await supabase.from('auth_logs').insert([{
-          user_id: authLog.user_id,
-          email: authLog.email,
-          full_name: authLog.full_name,
-          role: authLog.role,
-          event_type: authLog.event_type,
-          device_type: authLog.device_type,
-          user_agent: authLog.user_agent
-        }]);
-
-        if (user?.id && eventType === 'login') {
-          await supabase.from('profiles').update({
-            last_login_at: new Date().toISOString()
-          }).eq('id', user.id);
-        }
-      } catch (err) {
-        console.warn('Analytics auth_log sync warning:', err);
-      }
-    }
-
     return authLog;
   },
 
@@ -163,20 +137,24 @@ export const analyticsService = {
    * Fetch all recorded page visits
    */
   async getPageVisits() {
-    if (isLiveMode) {
-      try {
-        const { data, error } = await supabase
-          .from('page_visits')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(100);
-
-        if (!error && data && data.length > 0) {
-          return data;
-        }
-      } catch (err) {
-        console.warn('Error fetching visits from Supabase:', err);
+    try {
+      const summary = await apiRequest('/analytics/summary');
+      if (summary?.recentVisits?.length > 0) {
+        return summary.recentVisits.map(v => ({
+          id: v.id,
+          session_id: v.sessionId,
+          user_email: v.userEmail,
+          page_path: v.pagePath,
+          page_title: v.pagePath,
+          property_id: v.propertyId,
+          property_title: v.propertyTitle,
+          referrer: v.referrer,
+          device_type: v.deviceType,
+          created_at: v.createdAt
+        }));
       }
+    } catch {
+      // Fallback to localStorage
     }
 
     return getLocalVisits();
@@ -186,22 +164,6 @@ export const analyticsService = {
    * Fetch all recorded login/auth logs
    */
   async getAuthLogs() {
-    if (isLiveMode) {
-      try {
-        const { data, error } = await supabase
-          .from('auth_logs')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(100);
-
-        if (!error && data && data.length > 0) {
-          return data;
-        }
-      } catch (err) {
-        console.warn('Error fetching auth logs from Supabase:', err);
-      }
-    }
-
     return getLocalAuthLogs();
   },
 

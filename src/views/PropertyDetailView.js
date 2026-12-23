@@ -55,7 +55,7 @@ export function renderPropertyDetailView(container) {
 
         <div class="text-left lg:text-right">
           <p class="text-xs uppercase tracking-widest text-gray-400 font-bold mb-1">Asking Price</p>
-          <p class="font-display text-4xl sm:text-5xl font-extrabold text-secondary glow-text">${prop.priceFormatted}</p>
+          <p class="font-display text-4xl sm:text-5xl font-semibold text-primary">${prop.priceFormatted}</p>
           <p class="text-xs text-gray-400 mt-1">~$${initialMonthly.toLocaleString()}/mo · ~$${Math.round(prop.price * 0.009 / 12).toLocaleString()}/mo property tax</p>
         </div>
       </div>
@@ -67,7 +67,7 @@ export function renderPropertyDetailView(container) {
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
 
           <div class="absolute bottom-6 right-6 flex items-center gap-3">
-            <button class="btn-primary px-6 py-3 text-xs font-bold tracking-widest flex items-center gap-2 shadow-[0_0_20px_rgba(68,226,205,0.4)]" id="detail-launch-twin-btn">
+            <button class="btn-primary px-6 py-3 text-xs font-semibold tracking-widest flex items-center gap-2" id="detail-launch-twin-btn">
               <span class="material-symbols-outlined text-base">view_in_ar</span>
               View in 3D
             </button>

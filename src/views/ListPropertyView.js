@@ -1,4 +1,5 @@
 import { store } from '../store.js';
+import { dbService } from '../services/dbService.js';
 import { sanitizeText, sanitizeEmail, sanitizePhone, sanitizeNumber } from '../utils/sanitize.js';
 
 export function renderListPropertyView(container) {
@@ -19,19 +20,25 @@ export function renderListPropertyView(container) {
     ndaRequired: true
   };
 
-  function estimateValuation(sqft, type, amenityCount) {
-    const rateByType = { Penthouse: 1800, Waterfront: 1650, Villa: 1400 };
-    const baseRate = rateByType[type] || 1200;
-    const total = sqft * baseRate + amenityCount * 350000;
+  let valuationResult = null;
+
+  function estimateValuationLocal(sqft, type, amenityCount) {
+    const rateByType = { Penthouse: 1850, Waterfront: 1600, Villa: 1380, 'Modern Estate': 1420 };
+    const baseRate = rateByType[type] || 1250;
+    const total = sqft * baseRate + amenityCount * 285000;
     return {
-      low: Math.round(total * 0.92),
-      est: Math.round(total),
-      high: Math.round(total * 1.12)
+      lowEstimate: Math.round((total * 0.92) / 25000) * 25000,
+      estimatedValue: Math.round(total / 25000) * 25000,
+      highEstimate: Math.round((total * 1.1) / 25000) * 25000,
+      pricePerSqft: Math.round(total / Math.max(sqft, 1)),
+      comparableCount: 0,
+      methodology: 'Comparable-weighted estimate',
+      factors: []
     };
   }
 
   function renderWizard() {
-    const val = estimateValuation(formData.sqft, formData.type, formData.amenities.length);
+    const val = valuationResult || estimateValuationLocal(formData.sqft, formData.type, formData.amenities.length);
 
     const html = `
       <div class="min-h-screen pt-28 pb-24 px-6 md:px-12 max-w-4xl mx-auto">
@@ -40,7 +47,7 @@ export function renderListPropertyView(container) {
           <span class="text-secondary text-xs uppercase font-bold tracking-widest block">Seller Services</span>
           <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white">List Your Property</h1>
           <p class="text-xs sm:text-sm text-gray-300 font-light max-w-xl mx-auto">
-            Get an AI-generated market valuation, 3D digital twin, and matched with qualified buyers from our private network.
+            Receive a comparable-based valuation estimate, request a 3D architectural scan, and connect with a senior partner.
           </p>
         </div>
 
@@ -162,8 +169,8 @@ export function renderListPropertyView(container) {
 
               <div class="flex justify-between pt-6 border-t border-white/10">
                 <button class="btn-glass px-6 py-3 text-xs font-bold" id="wiz-prev-2">&larr; Back</button>
-                <button class="btn-primary px-8 py-3.5 text-xs font-bold tracking-widest" id="wiz-next-2">
-                  Get AI Estimate &rarr;
+                <button class="btn-primary px-8 py-3.5 text-xs font-semibold tracking-widest" id="wiz-next-2">
+                  Calculate Estimate &rarr;
                 </button>
               </div>
             </div>
@@ -172,32 +179,32 @@ export function renderListPropertyView(container) {
           <!-- Step 3: Valuation -->
           ${currentStep === 3 ? `
             <div class="space-y-8 text-center">
-              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary/30 text-secondary text-xs uppercase font-bold tracking-widest">
-                <span class="material-symbols-outlined text-sm">bolt</span> Estimate Ready
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded border border-secondary/35 text-secondary text-[10px] uppercase font-semibold tracking-[0.18em]">
+                Preliminary Valuation
               </div>
 
               <div>
-                <span class="text-xs text-gray-400 uppercase font-bold tracking-widest block mb-2">Estimated Market Value</span>
-                <p class="font-display text-4xl sm:text-6xl font-extrabold text-secondary glow-text mb-2">
-                  $${(val.est / 1000000).toFixed(2)}M
+                <span class="text-xs text-gray-400 uppercase font-medium tracking-widest block mb-2">Estimated Market Value</span>
+                <p class="font-display text-4xl sm:text-6xl font-medium text-primary mb-2">
+                  $${(val.estimatedValue / 1000000).toFixed(2)}M
                 </p>
                 <p class="text-xs text-gray-400">
-                  Range: <span class="text-white font-semibold">$${(val.low / 1000000).toFixed(2)}M – $${(val.high / 1000000).toFixed(2)}M</span>
+                  Range: <span class="text-white font-semibold">$${(val.lowEstimate / 1000000).toFixed(2)}M – $${(val.highEstimate / 1000000).toFixed(2)}M</span>
                 </p>
               </div>
 
-              <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto p-4 rounded-2xl bg-surface-high/60 border border-white/5 text-xs">
+              <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto p-4 rounded-lg bg-surface-high border border-white/10 text-xs">
                 <div>
-                  <span class="text-gray-400 text-[10px] uppercase block">Model</span>
-                  <span class="font-bold text-white">Spatial Comps AI</span>
+                  <span class="text-gray-400 text-[10px] uppercase block">Method</span>
+                  <span class="font-semibold text-white">Comps Weighted</span>
                 </div>
                 <div>
-                  <span class="text-gray-400 text-[10px] uppercase block">Accuracy</span>
-                  <span class="font-bold text-secondary">97.8%</span>
+                  <span class="text-gray-400 text-[10px] uppercase block">Price / Sq Ft</span>
+                  <span class="font-semibold text-secondary">$${Number(val.pricePerSqft || 0).toLocaleString()}</span>
                 </div>
                 <div>
-                  <span class="text-gray-400 text-[10px] uppercase block">Twin Tier</span>
-                  <span class="font-bold text-white">Platinum</span>
+                  <span class="text-gray-400 text-[10px] uppercase block">Comparables</span>
+                  <span class="font-semibold text-white">${val.comparableCount || 0}</span>
                 </div>
               </div>
 
@@ -223,12 +230,12 @@ export function renderListPropertyView(container) {
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs text-gray-300 font-semibold uppercase tracking-wider mb-1.5">Full Name</label>
-                  <input type="text" id="wiz-name" placeholder="Alex Sterling" class="w-full bg-surface-high border border-white/10 rounded-xl px-4 py-3 text-xs text-white focus:border-secondary outline-none">
+                  <input type="text" id="wiz-name" placeholder="Hannah Miller" class="w-full bg-surface-high border border-white/10 rounded-md px-4 py-3 text-xs text-white focus:border-secondary outline-none">
                 </div>
 
                 <div>
                   <label class="block text-xs text-gray-300 font-semibold uppercase tracking-wider mb-1.5">Email Address</label>
-                  <input type="email" id="wiz-email" placeholder="alex@example.com" class="w-full bg-surface-high border border-white/10 rounded-xl px-4 py-3 text-xs text-white focus:border-secondary outline-none">
+                  <input type="email" id="wiz-email" placeholder="hannah.miller@example.com" class="w-full bg-surface-high border border-white/10 rounded-md px-4 py-3 text-xs text-white focus:border-secondary outline-none">
                 </div>
 
                 <div class="sm:col-span-2">
@@ -291,7 +298,21 @@ export function renderListPropertyView(container) {
         });
       });
 
-      if (next2) next2.addEventListener('click', () => { currentStep = 3; renderWizard(); });
+      if (next2) {
+        next2.addEventListener('click', async () => {
+          next2.disabled = true;
+          next2.textContent = 'Calculating...';
+          valuationResult = await dbService.estimateValuation({
+            city: formData.city,
+            type: formData.type,
+            sqft: formData.sqft,
+            amenityCount: formData.amenities.length,
+            yearBuilt: formData.yearBuilt
+          });
+          currentStep = 3;
+          renderWizard();
+        });
+      }
     } else if (currentStep === 3) {
       const prev3 = container.querySelector('#wiz-prev-3');
       const next3 = container.querySelector('#wiz-next-3');
@@ -311,9 +332,9 @@ export function renderListPropertyView(container) {
           formData.ownerPhone = sanitizePhone(container.querySelector('#wiz-phone')?.value || '');
           formData.ndaRequired = container.querySelector('#wiz-nda')?.checked ?? true;
 
-          const val = estimateValuation(formData.sqft, formData.type, formData.amenities.length);
-          formData.price = val.est;
-          formData.priceFormatted = `$${val.est.toLocaleString()}`;
+          const val = valuationResult || estimateValuationLocal(formData.sqft, formData.type, formData.amenities.length);
+          formData.price = val.estimatedValue;
+          formData.priceFormatted = `$${val.estimatedValue.toLocaleString()}`;
           formData.title = `${formData.type} at ${formData.address || 'Beverly Hills'}`;
 
           await store.submitListing(formData);

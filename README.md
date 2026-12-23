@@ -1,71 +1,59 @@
-# HomeHub Real Estate Marketplace - Stitch Assets Downloader
+# HomeHub — Private Residential Brokerage
 
-This project contains the automated downloader pipeline to fetch all UI screens, code, screenshots, and hosted assets from the Google Stitch project: **HomeHub Real Estate Marketplace** (`15947445027309588228`).
+Full-stack web application featuring a **Java Spring Boot** REST API backend and a **Vite + Vanilla ES Modules + Three.js** frontend.
 
-## 📋 Target Screens
+## Tech Stack
 
-1. **Exquisite Estate Details | HomeHub** (`0462983b327f42168e2578a871d90710`)
-2. **HomeHub | The Future of Human-Led Real Estate** (`1df3b1dc66fd4129bd8c12ce88b1546c`)
-3. **HomeHub | Digital Twin Property Experience** (`2268daab4ca247d78e3a8474f6cc0612`)
-4. **HomeHub | Digital Twin Property Experience** (`3bdd5e927e714a688117ec30c036aeb6`)
-5. **Browse Properties | HomeHub** (`7b4509a9cf5940b8b76d80b4b72e3e6a`)
-6. **Three.js** (`8805e7697a644137adc84aa09cc2875b`)
-7. **The Elite Advisors | HomeHub** (`9f59d53685ac4eb2b659d8aaf4d37aa6`)
-8. **Design System** (`asset-stub-assets_34dcdb0db40c4912ae435e6bed38285d`)
-9. **Design System** (`asset-stub-assets_9e38ab6f652e4ae590a78a72e3e95ea3`)
-10. **HomeHub | Human-Centric AI Property Experience** (`c0ae5443050c43429e2d1021b6b742b1`)
-11. **Browse Luxury Estates | HomeHub** (`c8a8fb2f4fdc4a78ad3f0bd5f88a742c`)
-12. **Shader** (`cc3010195f6943728425e154e203009d`)
-13. **HomeHub | Ultra-Modern Real Estate** (`d0aabec2ae344b8ca3031ff20d034335`)
-14. **Meet the Team | HomeHub** (`e0253f23f0904ebe97162aa3d6c033d8`)
-15. **Property Details | HomeHub** (`ee3ba798148a4b3e95eeb63741d70bae`)
-16. **HomeHub | Future-Ready Real Estate** (`ee77525130b94edb81922ba75be6e0d1`)
+- **Backend (`backend/`)**: Java 21+, **Spring Boot 4.1.3** (Spring MVC, Spring Data JPA, Jakarta Bean Validation, H2 embedded database, JUnit 5 + MockMvc integration tests)
+- **Frontend (`src/`)**: Vite 8, ES Modules, Tailwind CSS, Three.js (interactive 3D residence walkthrough)
+- **Optional Cloud Auth**: Supabase JS SDK (`@supabase/supabase-js`) with local fallback when `.env` keys are not configured
 
----
+## Running Locally
 
-## 🔑 How to Authenticate & Download
+### 1. Start the Java Spring Boot API (Port `8080`)
+```bash
+mvn -f backend/pom.xml spring-boot:run
+```
 
-The Stitch API and hosted download URLs require authentication via a **Stitch API Key**.
+### 2. Run Backend Integration Tests
+```bash
+mvn -f backend/pom.xml test
+```
 
-### Step 1: Get your Stitch API Key
-1. Go to [https://stitch.withgoogle.com/settings](https://stitch.withgoogle.com/settings).
-2. Generate / copy your **Stitch API Key**.
+### 3. Start the Frontend (Port `3000`, proxies `/api` to `:8080`)
+```bash
+npm install
+npm run dev
+```
 
-### Step 2: Run the Downloader
+## API Endpoints
 
-You can run the downloader in one of two ways:
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/health` | Service health and Java runtime status |
+| `GET` | `/api/security-status` | Security headers, CORS, and rate-limiter status |
+| `GET` | `/api/properties` | Search and filter listings (`keyword`, `type`, `minPrice`, `maxPrice`, `beds`, `sortBy`) |
+| `GET` | `/api/properties/{id}` | Retrieve a single listing |
+| `POST` | `/api/properties` | Create a listing (Jakarta Bean Validation enforced) |
+| `DELETE` | `/api/properties/{id}` | Remove a listing |
+| `GET` | `/api/advisors` | List brokerage advisors |
+| `POST` | `/api/valuations/estimate` | Comparable-weighted valuation estimate |
+| `GET` | `/api/tours` | List scheduled tours (filterable by `email`) |
+| `POST` | `/api/tours` | Book a private showing |
+| `DELETE` | `/api/tours/{id}` | Cancel a tour booking |
+| `GET` / `POST` / `DELETE` | `/api/favorites` | Manage saved residences per `X-Client-Key` |
+| `POST` | `/api/analytics/visits` | Record a page visit |
+| `GET` | `/api/analytics/summary` | Retrieve visit metrics |
+| `POST` | `/api/chat/recommend` | Preference-based property advisor recommendations |
 
-#### Option A: Pass Key Directly via Command
+## Design Notes
+
+- Editorial matte palette: charcoal surface (`#121110`), stone panels (`#181715` / `#1C1A18`), warm brass accent (`#C6A56E`), paired with `Playfair Display` and `Montserrat`.
+- Production builds disable source maps (`sourcemap: false`), enforce security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `CSP`), and apply sliding-window per-IP rate limiting on `/api/*`.
+
+## Stitch Asset Downloader (Optional)
+
+The original design assets downloader remains available via:
 ```bash
 npm run download -- <YOUR_STITCH_API_KEY>
-```
-
-#### Option B: Use `.env` file
-Create a `.env` file in the project root:
-```env
-STITCH_API_KEY="your_api_key_here"
-```
-And run:
-```bash
-npm run download
-```
-
----
-
-## 📂 Output Structure
-
-All screens and assets will be saved to `./stitch_designs/`:
-```text
-stitch_designs/
-├── exquisite_estate_details_0462983b/
-│   ├── code.html          # Cleaned HTML with localized asset references
-│   ├── screen.png         # Full resolution screenshot
-│   └── assets/            # Downloaded images & stylesheets
-├── homehub_the_future_of_human_led_1df3b1dc/
-│   ├── code.html
-│   ├── screen.png
-│   └── assets/
-...
-└── design_system/
-    └── DESIGN.md          # Design system tokens and specifications
 ```

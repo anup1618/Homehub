@@ -26,9 +26,9 @@ export function getTrackerModalHtml(data = {}) {
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="font-display text-lg sm:text-xl font-bold text-white">Live Visitor & Authentication Tracker</h3>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Protected
+                <h3 class="font-display text-lg sm:text-xl font-medium text-white">Visitor &amp; Activity Log</h3>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-secondary/10 text-secondary border border-secondary/30">
+                  Admin Only
                 </span>
               </div>
               <p class="text-xs text-gray-400">Real-time audit log of page visits, authenticated client logins, and traffic telemetry.</p>

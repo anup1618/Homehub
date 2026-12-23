@@ -21,15 +21,14 @@ export function renderDigitalTwinView(container) {
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-white/10">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
-            <span class="text-secondary text-xs uppercase font-bold tracking-widest">3D Digital Twin Viewer</span>
+            <span class="text-secondary text-[10px] uppercase font-semibold tracking-[0.2em]">Architectural 3D Model</span>
           </div>
-          <h1 class="font-display text-2xl sm:text-4xl font-bold text-white">${prop.title}</h1>
+          <h1 class="font-display text-2xl sm:text-4xl font-semibold text-white">${prop.title}</h1>
         </div>
 
         <div class="flex items-center gap-3 w-full md:w-auto">
-          <select id="twin-property-switcher" class="bg-surface-high border border-white/15 rounded-2xl px-4 py-2.5 text-xs text-white focus:border-secondary outline-none cursor-pointer flex-1 md:flex-initial">
-            ${properties.map(p => `
+          <select id="twin-property-switcher" class="bg-surface-high border border-white/15 rounded-md px-4 py-2.5 text-xs text-white focus:border-secondary outline-none cursor-pointer flex-1 md:flex-initial">
+            ${store.state.properties.map(p => `
               <option value="${p.id}" ${p.id === prop.id ? 'selected' : ''}>${p.title} — ${p.city}</option>
             `).join('')}
           </select>
@@ -78,10 +77,10 @@ export function renderDigitalTwinView(container) {
           <!-- Live Sensors -->
           <div class="glass-panel p-6 rounded-3xl border border-white/10 space-y-4">
             <div class="flex justify-between items-center pb-3 border-b border-white/10">
-              <h3 class="font-display text-base font-bold text-white flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary">sensors</span> Live Sensors
+              <h3 class="font-display text-base font-medium text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary">sensors</span> Building Systems
               </h3>
-              <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+              <span class="text-[10px] uppercase tracking-wider text-tertiary">Sample Readings</span>
             </div>
 
             <div class="space-y-3 text-xs">
@@ -126,7 +125,7 @@ export function renderDigitalTwinView(container) {
                 <div class="w-full bg-black/40 h-1.5 rounded-full overflow-hidden">
                   <div class="bg-tertiary h-full rounded-full" style="width: 100%;"></div>
                 </div>
-                <p class="text-[10px] text-gray-500">12 AI optical gates · LiDAR boundary active</p>
+                <p class="text-[10px] text-gray-500">12 perimeter zones · Entry monitoring active</p>
               </div>
             </div>
           </div>

@@ -19,10 +19,10 @@ export function renderAdvisorsView(container) {
           <div class="glass-panel-heavy rounded-3xl p-8 flex flex-col justify-between border border-white/10 hover:border-secondary/40 transition-all duration-300 group shadow-xl">
             <div>
               <div class="relative w-32 h-32 mx-auto mb-6">
-                <img src="${adv.image}" alt="${adv.name}" class="w-full h-full object-cover rounded-full border-2 border-secondary/60 p-1 group-hover:scale-105 transition-transform duration-500" loading="lazy">
-                <div class="absolute bottom-1 right-1 p-2 rounded-full bg-secondary text-black shadow-xl">
-                  <span class="material-symbols-outlined text-sm font-bold">verified</span>
-                </div>
+                ${adv.image
+                  ? `<img src="${adv.image}" alt="${adv.name}" class="w-full h-full object-cover rounded-full border border-secondary/50 p-1" loading="lazy">`
+                  : `<div class="w-full h-full rounded-full border border-secondary/40 bg-surface-high flex items-center justify-center font-display text-3xl text-secondary">${adv.name.split(' ').map(n => n[0]).join('')}</div>`
+                }
               </div>
 
               <div class="text-center mb-6">

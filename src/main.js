@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { initShaderBackground } from './components/ShaderBackground.js';
 import { renderNavbar } from './components/Navbar.js';
 import { renderModals } from './components/Modals.js';
+import { initConciergeChat } from './components/ConciergeChat.js';
 import { renderHomeView } from './views/HomeView.js';
 import { renderBrowseView } from './views/BrowseView.js';
 import { renderPropertyDetailView } from './views/PropertyDetailView.js';
@@ -19,13 +20,10 @@ function renderFooter(container) {
             <span class="font-display text-2xl font-bold tracking-tight text-white glow-text">Home<span class="text-secondary">Hub</span></span>
           </div>
           <p class="text-xs text-gray-400 font-light leading-relaxed">
-            A premium real estate marketplace offering verified 3D digital twins, live IoT telemetry, and dedicated private client advisory.
+            Private residential brokerage offering architectural homes, measured 3D walkthroughs, and senior partner representation.
           </p>
-          <div class="flex items-center gap-3 pt-2">
-            <span class="text-[10px] uppercase font-bold tracking-widest text-secondary border border-secondary/30 px-3 py-1 rounded-full bg-secondary/10">Global</span>
-            <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-400 border border-emerald-400/30 px-3 py-1 rounded-full bg-emerald-400/10 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> DB & Auth Active
-            </span>
+          <div class="flex items-center gap-2 pt-2">
+            <span class="text-[10px] uppercase font-semibold tracking-widest text-secondary border border-secondary/30 px-3 py-1 rounded bg-secondary/10">Private Brokerage</span>
           </div>
         </div>
 
@@ -43,32 +41,32 @@ function renderFooter(container) {
         <div class="space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-widest text-white">Services</h4>
           <ul class="space-y-2 text-xs text-gray-400 font-light">
-            <li><a href="#digital-twin" class="hover:text-secondary transition-colors" data-route="digital-twin">3D Digital Twin Viewer</a></li>
-            <li><a href="#list-property" class="hover:text-secondary transition-colors" data-route="list-property">AI Property Valuation</a></li>
-            <li><a href="#advisors" class="hover:text-secondary transition-colors" data-route="advisors">Private Client Advisory</a></li>
+            <li><a href="#digital-twin" class="hover:text-secondary transition-colors" data-route="digital-twin">3D Walkthrough</a></li>
+            <li><a href="#list-property" class="hover:text-secondary transition-colors" data-route="list-property">Market Valuation</a></li>
+            <li><a href="#advisors" class="hover:text-secondary transition-colors" data-route="advisors">Private Advisory</a></li>
             <li><a href="#list-property" class="hover:text-secondary transition-colors" data-route="list-property">Off-Market Listings</a></li>
           </ul>
         </div>
 
         <div class="space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-widest text-white">Contact & Security</h4>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-white">Contact</h4>
           <p class="text-xs text-gray-400 font-light">
             450 North Rodeo Drive, Beverly Hills, CA 90210
           </p>
           <p class="text-xs text-secondary font-mono">
-            advisory@homehub.luxury<br>+1 (800) 555-HOME
+            advisory@homehub-estates.com<br>+1 (310) 555-0190
           </p>
           <p class="text-[11px] text-gray-500 pt-1">
-            Protected by Supabase Auth with Row-Level Security
+            Java Spring Boot API &amp; JPA persistence
           </p>
         </div>
       </div>
 
       <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-        <p>&copy; 2026 HomeHub Luxury Real Estate Inc. All rights reserved.</p>
+        <p>&copy; 2026 HomeHub Estates LLC. All rights reserved.</p>
         <div class="flex items-center gap-6">
           <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
-          <a href="#" class="hover:text-gray-300 transition-colors">Terms of Luxury Service</a>
+          <a href="#" class="hover:text-gray-300 transition-colors">Terms of Use</a>
           <a href="#" class="hover:text-gray-300 transition-colors">Brokerage Disclosures</a>
         </div>
       </div>
@@ -102,6 +100,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const viewContainer = document.getElementById('view-container');
   const footerContainer = document.getElementById('footer-container');
   const modalsContainer = document.getElementById('modals-container');
+  const chatContainer = document.getElementById('concierge-chat-container');
 
   initShaderBackground('shader-bg-canvas');
 
@@ -110,6 +109,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (footerContainer) renderFooter(footerContainer);
   if (viewContainer) renderCurrentView(viewContainer, store.state.currentRoute);
   if (modalsContainer) renderModals(modalsContainer);
+  if (chatContainer) initConciergeChat(chatContainer);
 
   // Initialize Auth & Supabase Database connections
   await store.init();
