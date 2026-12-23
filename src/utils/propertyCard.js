@@ -5,6 +5,8 @@ import { store } from '../store.js';
  */
 export function renderPropertyCard(p) {
   const isFav = store.isFavorite(p.id);
+  const isCmp = store.isComparing(p.id);
+  const pricePerSqft = p.sqft ? Math.round(Number(p.price) / Number(p.sqft)) : null;
 
   return `
     <article class="glass-card tilt-3d rounded-lg overflow-hidden flex flex-col group reveal-up">
@@ -36,8 +38,8 @@ export function renderPropertyCard(p) {
       <div class="p-6 flex-1 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-baseline mb-1.5">
-            <p class="font-display text-2xl font-semibold text-primary">${p.priceFormatted}</p>
-            <span class="text-xs text-gray-400">${Number(p.sqft).toLocaleString()} sq ft</span>
+            <p class="font-display text-2xl font-medium text-primary">${p.priceFormatted}</p>
+            <span class="text-[11px] text-gray-400">${Number(p.sqft).toLocaleString()} sq ft${pricePerSqft ? ` · <span class="text-secondary">$${pricePerSqft.toLocaleString()}/sf</span>` : ''}</span>
           </div>
           <h3 class="font-display text-lg font-medium text-white group-hover:text-secondary transition-colors mb-1 truncate">${p.title}</h3>
           <p class="text-xs text-gray-400 flex items-center gap-1 mb-5 truncate">
@@ -66,6 +68,9 @@ export function renderPropertyCard(p) {
             <button class="flex-1 btn-primary py-2.5 text-[11px] font-semibold prop-card-view-btn cursor-pointer" data-id="${p.id}">
               View Residence
             </button>
+            <button class="p-2.5 btn-glass prop-card-compare-btn cursor-pointer ${isCmp ? 'border-secondary text-secondary bg-secondary/10' : ''}" data-id="${p.id}" title="${isCmp ? 'Remove from comparison' : 'Compare residence'}">
+              <span class="material-symbols-outlined text-[18px]">compare_arrows</span>
+            </button>
             <button class="p-2.5 btn-glass prop-card-twin-btn cursor-pointer" data-id="${p.id}" title="Open 3D walkthrough">
               <span class="material-symbols-outlined text-[18px]">view_in_ar</span>
             </button>
@@ -89,6 +94,13 @@ export function wirePropertyCardEvents(container) {
     btn.addEventListener('click', e => {
       e.stopPropagation();
       store.toggleFavorite(btn.getAttribute('data-id'));
+    });
+  });
+
+  container.querySelectorAll('.prop-card-compare-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      store.toggleCompare(btn.getAttribute('data-id'));
     });
   });
 }

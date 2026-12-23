@@ -4,6 +4,7 @@ import { initShaderBackground } from './components/ShaderBackground.js';
 import { renderNavbar } from './components/Navbar.js';
 import { renderModals } from './components/Modals.js';
 import { initConciergeChat } from './components/ConciergeChat.js';
+import { renderCompareDrawer } from './components/CompareDrawer.js';
 import { renderHomeView, destroyHomePreview } from './views/HomeView.js';
 import { renderBrowseView } from './views/BrowseView.js';
 import { renderPropertyDetailView } from './views/PropertyDetailView.js';
@@ -104,6 +105,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const footerContainer = document.getElementById('footer-container');
   const modalsContainer = document.getElementById('modals-container');
   const chatContainer = document.getElementById('concierge-chat-container');
+  const compareContainer = document.getElementById('compare-drawer-container');
 
   initShaderBackground('shader-bg-canvas');
 
@@ -112,6 +114,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (footerContainer) renderFooter(footerContainer);
   if (viewContainer) renderCurrentView(viewContainer, store.state.currentRoute);
   if (modalsContainer) renderModals(modalsContainer);
+  if (compareContainer) renderCompareDrawer(compareContainer);
   if (chatContainer) initConciergeChat(chatContainer);
 
   // Initialize Auth & Supabase Database connections
@@ -125,10 +128,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   let prevFilters = JSON.stringify(store.state.filters);
   let prevUser = store.state.user ? store.state.user.id : null;
   let prevPropsCount = store.state.properties.length;
+  let prevCompareKey = store.state.compareIds.join(',');
 
   store.subscribe(() => {
     const s = store.state;
     const currentUser = s.user ? s.user.id : null;
+    const compareKey = s.compareIds.join(',');
     const routeChanged = s.currentRoute !== prevRoute;
     const favChanged = s.favorites.length !== prevFavCount;
     const modalChanged = s.activeModal !== prevModal;
@@ -136,6 +141,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const filtersChanged = JSON.stringify(s.filters) !== prevFilters;
     const userChanged = currentUser !== prevUser;
     const propsChanged = s.properties.length !== prevPropsCount;
+    const compareChanged = compareKey !== prevCompareKey;
 
     // Only update the navbar when route, favourite count, or authenticated user changes
     if (routeChanged || favChanged || userChanged) {
@@ -143,7 +149,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Only re-render the active view when route, browse filters, or properties change
-    if (routeChanged || filtersChanged || propsChanged) {
+    if (routeChanged || filtersChanged || propsChanged || (compareChanged && (s.currentRoute === 'home' || s.currentRoute === 'browse'))) {
       if (viewContainer) renderCurrentView(viewContainer, s.currentRoute);
     }
 
@@ -159,6 +165,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     prevFilters = JSON.stringify(s.filters);
     prevUser = currentUser;
     prevPropsCount = s.properties.length;
+    prevCompareKey = compareKey;
   });
 
   // Hash-based navigation — delegates through the store so subscribers fire correctly

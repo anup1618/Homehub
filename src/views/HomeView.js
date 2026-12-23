@@ -16,7 +16,30 @@ export function destroyHomePreview() {
 
 export function renderHomeView(container) {
   destroyHomePreview();
-  const featuredProperties = store.state.properties.filter(p => p.featured);
+  const allProps = store.state.properties;
+  const featuredProperties = allProps.filter(p => p.featured);
+  const signatureProp = featuredProperties[0] || allProps[0];
+  const secondaryFeatured = featuredProperties.slice(1, 4);
+  const signaturePpsf = signatureProp?.sqft ? Math.round(Number(signatureProp.price) / Number(signatureProp.sqft)) : 0;
+
+  // Compute live market dossier metrics from active inventory
+  const marketStats = Object.values(
+    allProps.reduce((acc, p) => {
+      const city = p.city || 'Other';
+      if (!acc[city]) acc[city] = { city, count: 0, totalPpsf: 0, image: p.mainImage, neighborhood: p.neighborhood || city };
+      acc[city].count += 1;
+      acc[city].totalPpsf += p.sqft ? Number(p.price) / Number(p.sqft) : 0;
+      return acc;
+    }, {})
+  ).map(m => ({ ...m, avgPpsf: Math.round(m.totalPpsf / Math.max(m.count, 1)) }));
+
+  const collections = [
+    { label: 'Waterfront Sanctuaries', type: 'Waterfront', keyword: '', icon: 'sailing' },
+    { label: 'Skyline Penthouses', type: 'Penthouse', keyword: '', icon: 'apartment' },
+    { label: 'Alpine Retreats', type: 'Modern Estate', keyword: 'Aspen', icon: 'landscape' },
+    { label: 'Architectural Villas', type: 'Villa', keyword: '', icon: 'villa' },
+    { label: 'Coastal Europe', type: 'All', keyword: 'Antibes', icon: 'public' }
+  ];
 
   const html = `
     <div class="relative min-h-screen pt-20">
@@ -72,14 +95,15 @@ export function renderHomeView(container) {
             </div>
           </div>
 
-          <!-- Quick tags -->
-          <div class="flex flex-wrap justify-center items-center gap-2.5 mt-6 text-xs text-gray-400">
-            <span class="text-gray-500">Popular:</span>
-            <button class="px-3 py-1 rounded-full glass-card hover:text-secondary hover:border-secondary text-[11px] quick-tag" data-tag="Bel Air">Bel Air</button>
-            <button class="px-3 py-1 rounded-full glass-card hover:text-secondary hover:border-secondary text-[11px] quick-tag" data-tag="Manhattan">Manhattan</button>
-            <button class="px-3 py-1 rounded-full glass-card hover:text-secondary hover:border-secondary text-[11px] quick-tag" data-tag="Miami">Miami</button>
-            <button class="px-3 py-1 rounded-full glass-card hover:text-secondary hover:border-secondary text-[11px] quick-tag" data-tag="Dubai">Dubai</button>
-            <button class="px-3 py-1 rounded-full glass-card hover:text-secondary hover:border-secondary text-[11px] quick-tag" data-tag="French Riviera">French Riviera</button>
+          <!-- Search-as-Curation Lifestyle Collections -->
+          <div class="flex flex-wrap justify-center items-center gap-2 mt-7 text-xs">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-gray-500 mr-1">Curated:</span>
+            ${collections.map(c => `
+              <button class="collection-pill px-3.5 py-1.5 rounded border border-white/15 bg-black/35 text-primary/90 hover:text-secondary hover:border-secondary/60 text-[11px] tracking-wide transition-colors inline-flex items-center gap-1.5 cursor-pointer" data-type="${c.type}" data-keyword="${c.keyword}">
+                <span class="material-symbols-outlined text-[14px] text-secondary">${c.icon}</span>
+                ${c.label}
+              </button>
+            `).join('')}
           </div>
         </div>
       </section>
@@ -106,22 +130,91 @@ export function renderHomeView(container) {
         </div>
       </section>
 
-      <!-- Featured Properties -->
+      <!-- Editorial Asymmetrical Featured Showcase -->
       <section class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
           <div>
-            <div class="inline-flex items-center gap-1.5 text-secondary text-xs uppercase font-bold tracking-widest mb-2">
-              <span class="material-symbols-outlined text-sm">stars</span> Featured
-            </div>
-            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white">Handpicked Properties</h2>
+            <span class="text-secondary text-[10px] uppercase font-medium tracking-[0.2em] block mb-2">Editorial Selection</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-normal text-white">Signature Residences</h2>
           </div>
-          <button class="btn-glass px-6 py-3 text-xs uppercase tracking-widest font-bold flex items-center gap-2 cursor-pointer" id="home-view-all-btn">
-            Browse All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          <button class="btn-glass px-6 py-3 text-[11px] uppercase tracking-[0.14em] font-medium flex items-center gap-2 cursor-pointer" id="home-view-all-btn">
+            View Portfolio <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          ${featuredProperties.map(p => renderPropertyCard(p)).join('')}
+        ${signatureProp ? `
+          <article class="grid grid-cols-1 lg:grid-cols-12 gap-0 rounded-lg overflow-hidden bg-surface-low border border-white/10 mb-10 reveal-up">
+            <div class="lg:col-span-7 relative min-h-[320px] lg:min-h-[430px] overflow-hidden bg-surface-high group">
+              <img src="${signatureProp.mainImage}" alt="${signatureProp.title}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy">
+              <span class="absolute top-5 left-5 bg-surface/90 border border-secondary/40 text-secondary text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded">Lead Offering</span>
+            </div>
+            <div class="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between">
+              <div class="space-y-4">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-secondary">${signatureProp.city} &middot; ${signatureProp.type}</p>
+                <h3 class="font-display text-3xl sm:text-4xl font-normal text-white leading-tight">${signatureProp.title}</h3>
+                <p class="text-xs italic text-primary/70 font-display text-base">"${signatureProp.tagline || ''}"</p>
+                <p class="text-xs text-gray-400 leading-relaxed font-light line-clamp-3">${signatureProp.description}</p>
+                <div class="grid grid-cols-3 gap-3 py-4 border-y border-white/10 text-xs">
+                  <div>
+                    <span class="text-[10px] uppercase tracking-wider text-gray-500 block">Asking</span>
+                    <span class="font-display text-lg text-primary">${signatureProp.priceFormatted}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase tracking-wider text-gray-500 block">Price / Sq Ft</span>
+                    <span class="text-sm font-medium text-secondary">$${signaturePpsf.toLocaleString()}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase tracking-wider text-gray-500 block">Scale</span>
+                    <span class="text-sm text-white">${signatureProp.beds} Bed · ${Number(signatureProp.sqft).toLocaleString()} sf</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3 pt-6">
+                <button class="btn-primary px-6 py-3 text-[11px] font-semibold flex-1 sig-view-btn" data-id="${signatureProp.id}">
+                  View Residence
+                </button>
+                <button class="btn-glass px-5 py-3 text-[11px] font-medium sig-tour-btn" data-id="${signatureProp.id}">
+                  Schedule Viewing
+                </button>
+              </div>
+            </div>
+          </article>
+        ` : ''}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          ${secondaryFeatured.map(p => renderPropertyCard(p)).join('')}
+        </div>
+      </section>
+
+      <!-- Global Markets Dossier -->
+      <section class="py-20 px-6 md:px-12 border-y border-white/10 bg-surface-low/50">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-3">
+            <div>
+              <span class="text-secondary text-[10px] uppercase font-medium tracking-[0.2em] block mb-2">Market Intelligence</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-normal text-white">Active Regional Markets</h2>
+            </div>
+            <p class="text-xs text-gray-400 font-light max-w-sm">Live portfolio benchmarks calculated directly from active asking prices per square foot.</p>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            ${marketStats.map(m => `
+              <button class="market-dossier-btn group text-left rounded-md overflow-hidden border border-white/10 hover:border-secondary/50 bg-surface transition-colors cursor-pointer" data-city="${m.city}">
+                <div class="aspect-[4/3] overflow-hidden bg-surface-high relative">
+                  <img src="${m.image}" alt="${m.city}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-2.5 left-3 right-3">
+                    <p class="font-display text-base text-white leading-tight">${m.city}</p>
+                    <p class="text-[10px] text-secondary uppercase tracking-wider mt-0.5">$${m.avgPpsf.toLocaleString()} / sf</p>
+                  </div>
+                </div>
+                <div class="px-3 py-2 flex items-center justify-between text-[10px] text-gray-400">
+                  <span>${m.count} ${m.count === 1 ? 'Listing' : 'Listings'}</span>
+                  <span class="group-hover:text-secondary transition-colors">Explore &rarr;</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
         </div>
       </section>
 
@@ -263,10 +356,31 @@ export function renderHomeView(container) {
     });
   }
 
-  container.querySelectorAll('.quick-tag').forEach(tag => {
-    tag.addEventListener('click', () => {
-      store.setFilters({ keyword: tag.getAttribute('data-tag'), type: 'All' });
+  container.querySelectorAll('.collection-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      store.setFilters({
+        type: pill.getAttribute('data-type') || 'All',
+        keyword: pill.getAttribute('data-keyword') || ''
+      });
       store.setRoute('browse');
+    });
+  });
+
+  container.querySelectorAll('.market-dossier-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      store.setFilters({ keyword: btn.getAttribute('data-city') || '', type: 'All' });
+      store.setRoute('browse');
+    });
+  });
+
+  container.querySelectorAll('.sig-view-btn').forEach(btn => {
+    btn.addEventListener('click', () => store.setRoute('property-detail', btn.getAttribute('data-id')));
+  });
+
+  container.querySelectorAll('.sig-tour-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const prop = allProps.find(p => p.id === btn.getAttribute('data-id')) || signatureProp;
+      store.openModal('book-tour', { property: prop });
     });
   });
 

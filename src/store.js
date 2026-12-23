@@ -20,6 +20,7 @@ class AppStore {
       },
       properties: [...initialProperties],
       favorites: this.loadFavorites(),
+      compareIds: [],
       bookedTours: this.loadBookedTours(),
       toasts: [],
       user: null,
@@ -298,6 +299,30 @@ class AppStore {
 
   isFavorite(propertyId) {
     return this.state.favorites.includes(propertyId);
+  }
+
+  toggleCompare(propertyId) {
+    const idx = this.state.compareIds.indexOf(propertyId);
+    if (idx >= 0) {
+      this.state.compareIds.splice(idx, 1);
+      this.notify();
+      return;
+    }
+    if (this.state.compareIds.length >= 3) {
+      this.addToast('Select up to 3 residences to compare side-by-side.', 'info');
+      return;
+    }
+    this.state.compareIds.push(propertyId);
+    this.notify();
+  }
+
+  isComparing(propertyId) {
+    return this.state.compareIds.includes(propertyId);
+  }
+
+  clearCompare() {
+    this.state.compareIds = [];
+    this.notify();
   }
 
   openModal(modalName, payload = null) {

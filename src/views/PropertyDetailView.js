@@ -57,9 +57,11 @@ export function renderPropertyDetailView(container) {
         </div>
 
         <div class="text-left lg:text-right">
-          <p class="text-xs uppercase tracking-widest text-gray-400 font-bold mb-1">Asking Price</p>
-          <p class="font-display text-4xl sm:text-5xl font-semibold text-primary">${prop.priceFormatted}</p>
-          <p class="text-xs text-gray-400 mt-1">~$${initialMonthly.toLocaleString()}/mo · ~$${Math.round(prop.price * 0.009 / 12).toLocaleString()}/mo property tax</p>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-medium mb-1">Asking Price</p>
+          <p class="font-display text-4xl sm:text-5xl font-normal text-primary">${prop.priceFormatted}</p>
+          <p class="text-xs text-gray-400 mt-1">
+            ${prop.sqft ? `<span class="text-secondary font-medium">$${Math.round(Number(prop.price) / Number(prop.sqft)).toLocaleString()} / sq ft</span> · ` : ''}~$${initialMonthly.toLocaleString()}/mo est.
+          </p>
         </div>
       </div>
 
@@ -264,11 +266,11 @@ export function renderPropertyDetailView(container) {
             </div>
 
             <div class="pt-2 flex flex-col gap-2.5">
-              <button class="w-full btn-primary py-3 text-xs font-bold tracking-widest" id="sidebar-book-tour-btn">
-                Book a Tour
+              <button class="w-full btn-primary py-3 text-[11px] font-semibold tracking-widest" id="sidebar-book-tour-btn">
+                Schedule Private Viewing
               </button>
-              <button class="w-full btn-glass py-3 text-xs font-bold tracking-widest" id="sidebar-contact-advisor-btn">
-                Contact Advisor
+              <button class="w-full btn-glass py-3 text-[11px] font-medium tracking-widest" id="sidebar-contact-advisor-btn">
+                Inquire Privately
               </button>
             </div>
           </div>
