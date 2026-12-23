@@ -42,33 +42,53 @@ export function renderDigitalTwinView(container) {
       <!-- 3D Canvas + Telemetry -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 items-stretch">
         <!-- 3D Viewport -->
-        <div class="lg:col-span-8 glass-panel-heavy rounded-3xl p-4 border border-secondary/30 relative flex flex-col min-h-[500px] shadow-[0_0_50px_rgba(3,198,178,0.15)]">
+        <div class="lg:col-span-8 glass-panel-heavy rounded-lg p-4 border border-secondary/25 relative flex flex-col min-h-[540px]">
           <!-- Floating Controls -->
-          <div class="absolute top-6 left-6 right-6 z-10 flex flex-wrap justify-between items-center gap-3 pointer-events-none">
-            <div class="flex items-center gap-2 pointer-events-auto bg-black/60 backdrop-blur-md p-1.5 rounded-2xl border border-white/10">
-              <button class="floor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-secondary text-black" data-floor="all">All Floors</button>
-              <button class="floor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-gray-300 hover:text-white" data-floor="ground">Level 1</button>
-              <button class="floor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-gray-300 hover:text-white" data-floor="penthouse">Level 2</button>
-              <button class="floor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-gray-300 hover:text-white" data-floor="rooftop">Rooftop</button>
+          <div class="absolute top-6 left-6 right-6 z-10 flex flex-wrap justify-between items-center gap-2 pointer-events-none">
+            <div class="flex items-center gap-1 pointer-events-auto bg-black/70 backdrop-blur-md p-1 rounded-md border border-white/10">
+              <button class="floor-btn px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors bg-secondary text-[#15120d]" data-floor="all">All</button>
+              <button class="floor-btn px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors text-gray-300 hover:text-white" data-floor="ground">Level 1</button>
+              <button class="floor-btn px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors text-gray-300 hover:text-white" data-floor="penthouse">Level 2</button>
+              <button class="floor-btn px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors text-gray-300 hover:text-white" data-floor="rooftop">Roof</button>
             </div>
 
-            <div class="flex items-center gap-2 pointer-events-auto bg-black/60 backdrop-blur-md p-1.5 rounded-2xl border border-white/10">
-              <button class="px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-secondary flex items-center gap-1 cursor-pointer" id="toggle-wireframe-btn">
-                <span class="material-symbols-outlined text-sm">grid_3x3</span> Wireframe
+            <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+              <div class="flex items-center gap-0.5 bg-black/70 backdrop-blur-md p-1 rounded-md border border-white/10">
+                <button class="light-btn px-2.5 py-1 rounded text-[10px] uppercase tracking-wider font-medium text-gray-300 hover:text-white" data-light="day">Day</button>
+                <button class="light-btn px-2.5 py-1 rounded text-[10px] uppercase tracking-wider font-medium bg-secondary text-[#15120d]" data-light="dusk">Dusk</button>
+                <button class="light-btn px-2.5 py-1 rounded text-[10px] uppercase tracking-wider font-medium text-gray-300 hover:text-white" data-light="night">Night</button>
+              </div>
+              <button class="px-2.5 py-1.5 rounded-md bg-black/70 border border-white/10 text-[11px] font-medium text-gray-300 hover:text-secondary flex items-center gap-1 cursor-pointer" id="toggle-exploded-btn">
+                <span class="material-symbols-outlined text-[15px]">layers</span> Explode
+              </button>
+              <button class="px-2.5 py-1.5 rounded-md bg-black/70 border border-white/10 text-[11px] font-medium text-gray-300 hover:text-secondary flex items-center gap-1 cursor-pointer" id="toggle-wireframe-btn">
+                <span class="material-symbols-outlined text-[15px]">grid_3x3</span> CAD
               </button>
             </div>
           </div>
 
-          <!-- WebGL Canvas -->
-          <div id="twin-canvas-container" class="w-full flex-1 rounded-2xl overflow-hidden relative" style="min-height: 480px;"></div>
+          <!-- Hotspot Selection Card -->
+          <div id="twin-hotspot-card" class="hidden absolute bottom-16 left-6 z-10 max-w-xs p-3.5 rounded-md bg-black/80 backdrop-blur-md border border-secondary/40 text-xs">
+            <p class="text-[10px] uppercase tracking-[0.16em] text-secondary font-medium" id="hotspot-name"></p>
+            <p class="text-primary/90 mt-0.5" id="hotspot-stat"></p>
+          </div>
 
-          <!-- Controls hint -->
-          <div class="mt-3 flex justify-between items-center text-[11px] text-gray-400 px-2">
-            <span class="flex items-center gap-1">
+          <!-- WebGL Canvas -->
+          <div id="twin-canvas-container" class="w-full flex-1 rounded-md overflow-hidden relative bg-surface" style="min-height: 490px;"></div>
+
+          <!-- Bottom Bar: Camera Presets + Hint -->
+          <div class="mt-3 flex flex-wrap justify-between items-center gap-2 text-[11px] text-gray-400 px-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider text-gray-500 mr-1">View:</span>
+              <button class="cam-preset-btn px-2 py-1 rounded border border-white/10 text-[10px] uppercase tracking-wider text-gray-300 hover:border-secondary hover:text-secondary cursor-pointer" data-cam="hero">Hero</button>
+              <button class="cam-preset-btn px-2 py-1 rounded border border-white/10 text-[10px] uppercase tracking-wider text-gray-300 hover:border-secondary hover:text-secondary cursor-pointer" data-cam="aerial">Aerial</button>
+              <button class="cam-preset-btn px-2 py-1 rounded border border-white/10 text-[10px] uppercase tracking-wider text-gray-300 hover:border-secondary hover:text-secondary cursor-pointer" data-cam="pool">Pool</button>
+              <button class="cam-preset-btn px-2 py-1 rounded border border-white/10 text-[10px] uppercase tracking-wider text-gray-300 hover:border-secondary hover:text-secondary cursor-pointer" data-cam="rear">Rear</button>
+            </div>
+            <span class="flex items-center gap-1 text-[10px] text-gray-500">
               <span class="material-symbols-outlined text-xs text-secondary">touch_app</span>
-              Drag to orbit · Scroll to zoom
+              Drag to orbit · Scroll to zoom · Click brass markers
             </span>
-            <span class="text-secondary font-mono">60 FPS · WebGL 2.0</span>
           </div>
         </div>
 
@@ -153,9 +173,53 @@ export function renderDigitalTwinView(container) {
 
   // Boot the Three.js viewer and store the reference for cleanup
   const twinContainer = container.querySelector('#twin-canvas-container');
+  const hotspotCard = container.querySelector('#twin-hotspot-card');
+  const hotspotName = container.querySelector('#hotspot-name');
+  const hotspotStat = container.querySelector('#hotspot-stat');
+
   if (twinContainer) {
-    activeViewer = createDigitalTwinViewer(twinContainer);
+    activeViewer = createDigitalTwinViewer(twinContainer, {
+      lighting: 'dusk',
+      onHotspotSelect: info => {
+        if (!hotspotCard || !hotspotName || !hotspotStat) return;
+        hotspotName.textContent = info.name;
+        hotspotStat.textContent = info.stat;
+        hotspotCard.classList.remove('hidden');
+      }
+    });
   }
+
+  // Lighting mode switcher
+  container.querySelectorAll('.light-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.light-btn').forEach(b => {
+        b.classList.remove('bg-secondary', 'text-[#15120d]');
+        b.classList.add('text-gray-300');
+      });
+      btn.classList.add('bg-secondary', 'text-[#15120d]');
+      btn.classList.remove('text-gray-300');
+      activeViewer?.setLighting(btn.getAttribute('data-light'));
+    });
+  });
+
+  // Exploded axonometric floor view
+  let explodedOn = false;
+  const explodeBtn = container.querySelector('#toggle-exploded-btn');
+  if (explodeBtn && activeViewer) {
+    explodeBtn.addEventListener('click', () => {
+      explodedOn = !explodedOn;
+      activeViewer.setExploded(explodedOn);
+      explodeBtn.classList.toggle('text-secondary', explodedOn);
+      explodeBtn.classList.toggle('border-secondary/50', explodedOn);
+    });
+  }
+
+  // Camera presets
+  container.querySelectorAll('.cam-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeViewer?.setCameraPreset(btn.getAttribute('data-cam'));
+    });
+  });
 
   // Property switcher
   const propertySwitcher = container.querySelector('#twin-property-switcher');
@@ -181,10 +245,10 @@ export function renderDigitalTwinView(container) {
   container.querySelectorAll('.floor-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       container.querySelectorAll('.floor-btn').forEach(b => {
-        b.classList.remove('bg-secondary', 'text-black');
+        b.classList.remove('bg-secondary', 'text-[#15120d]');
         b.classList.add('text-gray-300');
       });
-      btn.classList.add('bg-secondary', 'text-black');
+      btn.classList.add('bg-secondary', 'text-[#15120d]');
       btn.classList.remove('text-gray-300');
       if (activeViewer) activeViewer.setFloorFocus(btn.getAttribute('data-floor'));
     });

@@ -1,6 +1,7 @@
 import { store } from '../store.js';
 import { renderPropertyCard, wirePropertyCardEvents } from '../utils/propertyCard.js';
 import { mountPropertyMap } from '../components/PropertyMap.js';
+import { attachCardTilt, attachScrollReveals } from '../utils/tilt3d.js';
 
 export function renderBrowseView(container) {
   const filteredList = store.getFilteredProperties();
@@ -156,6 +157,8 @@ export function renderBrowseView(container) {
 
   // Property card events (shared utility)
   wirePropertyCardEvents(container);
+  attachCardTilt(container, '.tilt-3d');
+  attachScrollReveals(container);
 
   // Mount free OpenStreetMap / Leaflet map for all matching listings
   mountPropertyMap('browse-properties-map', filteredList, {

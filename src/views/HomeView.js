@@ -2,16 +2,28 @@ import { store } from '../store.js';
 import { properties } from '../data/properties.js';
 import { advisors } from '../data/advisors.js';
 import { renderPropertyCard, wirePropertyCardEvents } from '../utils/propertyCard.js';
+import { createDigitalTwinViewer } from '../components/DigitalTwinViewer.js';
+import { attachCardTilt, attachScrollReveals } from '../utils/tilt3d.js';
+
+let homePreviewViewer = null;
+
+export function destroyHomePreview() {
+  if (homePreviewViewer) {
+    homePreviewViewer.destroy();
+    homePreviewViewer = null;
+  }
+}
 
 export function renderHomeView(container) {
+  destroyHomePreview();
   const featuredProperties = store.state.properties.filter(p => p.featured);
 
   const html = `
     <div class="relative min-h-screen pt-20">
       <!-- Hero -->
       <section class="relative min-h-[92vh] flex items-center justify-center overflow-hidden py-16 px-6 md:px-12">
-        <div class="absolute inset-0 z-0">
-          <img src="/images/AB6AXuCpenHFTF3i53_5ELnfMBf8uJqOqmktl3lnxVtThqKZFFVfFd449QvSBdXpzeCyOtM8rU2KbE3ZnKpIZq1JOz2ASmbELX-M-b479aed4d661.png" alt="Luxury estate" class="w-full h-full object-cover opacity-35 scale-105 transition-transform duration-1000">
+        <div class="absolute inset-0 z-0 overflow-hidden">
+          <img id="hero-parallax-img" src="/images/AB6AXuCpenHFTF3i53_5ELnfMBf8uJqOqmktl3lnxVtThqKZFFVfFd449QvSBdXpzeCyOtM8rU2KbE3ZnKpIZq1JOz2ASmbELX-M-b479aed4d661.png" alt="Luxury estate" class="w-full h-full object-cover opacity-40 scale-110 will-change-transform transition-transform duration-300 ease-out">
           <div class="absolute inset-0 hero-gradient"></div>
         </div>
 
@@ -152,19 +164,26 @@ export function renderHomeView(container) {
             </div>
           </div>
 
-          <div class="lg:col-span-6 relative">
-            <div class="relative aspect-[4/3] rounded-3xl overflow-hidden glass-panel border border-secondary/30 shadow-[0_0_50px_rgba(68,226,205,0.2)] group">
-              <img src="/images/AB6AXuBtpeMIA2tuI3-zSVN79y07FdHi4ZPwUSmjrxQGEm231QvqvNqJzB_P7UzJZBeLJ0BaQJhTKVVe1kdVAf6EfdyszFNzhxXT-122579553bf4.png" alt="3D twin wireframe preview" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div class="lg:col-span-6 relative reveal-up">
+            <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-surface-low border border-secondary/30 shadow-2xl">
+              <div id="home-3d-preview" class="w-full h-full"></div>
 
-              <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl glass-panel-heavy border border-white/10 flex justify-between items-center">
+              <!-- Inline Lighting + Explode controls -->
+              <div class="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 bg-black/65 backdrop-blur-md p-1 rounded border border-white/10">
+                <button class="home-light-btn px-2 py-1 rounded text-[10px] uppercase tracking-wider text-gray-300 hover:text-white cursor-pointer" data-light="day">Day</button>
+                <button class="home-light-btn px-2 py-1 rounded text-[10px] uppercase tracking-wider bg-secondary text-[#15120d] font-medium cursor-pointer" data-light="dusk">Dusk</button>
+                <button class="home-light-btn px-2 py-1 rounded text-[10px] uppercase tracking-wider text-gray-300 hover:text-white cursor-pointer" data-light="night">Night</button>
+                <button id="home-explode-btn" class="px-2 py-1 rounded text-[10px] uppercase tracking-wider text-gray-300 hover:text-secondary border-l border-white/10 pl-2 ml-0.5 cursor-pointer">Explode</button>
+              </div>
+
+              <div class="absolute bottom-3.5 left-3.5 right-3.5 px-4 py-3 rounded-md bg-black/75 backdrop-blur-md border border-white/10 flex justify-between items-center">
                 <div>
-                  <span class="text-[10px] text-secondary uppercase font-bold tracking-widest">Active Model</span>
-                  <h4 class="text-sm font-bold text-white">Bel Air Monolith — 3D Wireframe</h4>
-                  <p class="text-xs text-gray-400">WebGL engine active</p>
+                  <span class="text-[10px] text-secondary uppercase font-medium tracking-[0.16em]">Live 3D Preview</span>
+                  <h4 class="text-sm font-medium text-white">Bel Air Crest — Interactive Study</h4>
+                  <p class="text-[11px] text-gray-400">Drag to rotate · Scroll to zoom</p>
                 </div>
-                <button class="p-3 rounded-xl bg-secondary text-black hover:bg-secondary-bright transition-all" id="twin-play-btn">
-                  <span class="material-symbols-outlined">play_arrow</span>
+                <button class="btn-primary p-2.5" id="twin-play-btn" title="Open full 3D tour">
+                  <span class="material-symbols-outlined text-[18px]">open_in_full</span>
                 </button>
               </div>
             </div>
@@ -182,7 +201,7 @@ export function renderHomeView(container) {
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           ${advisors.map(adv => `
-            <div class="glass-card rounded-3xl p-6 flex flex-col justify-between group border-white/10 hover:border-secondary/40">
+            <div class="glass-card tilt-3d rounded-lg p-6 flex flex-col justify-between group border-white/10 hover:border-secondary/40 reveal-up">
               <div class="text-center mb-6">
                 <div class="relative w-28 h-28 mx-auto mb-4">
                   ${adv.image
@@ -256,6 +275,48 @@ export function renderHomeView(container) {
 
   // Property card events (shared utility)
   wirePropertyCardEvents(container);
+
+  // Subtle 3D tilt + warm specular glare on cards
+  attachCardTilt(container, '.tilt-3d');
+  attachScrollReveals(container);
+
+  // Subtle hero 3D parallax depth on mouse move
+  const heroImg = container.querySelector('#hero-parallax-img');
+  const heroSection = heroImg?.closest('section');
+  if (heroImg && heroSection && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    heroSection.addEventListener('pointermove', e => {
+      const r = heroSection.getBoundingClientRect();
+      const dx = ((e.clientX - r.left) / r.width - 0.5) * -18;
+      const dy = ((e.clientY - r.top) / r.height - 0.5) * -12;
+      heroImg.style.transform = `scale(1.1) translate3d(${dx}px, ${dy}px, 0)`;
+    });
+  }
+
+  // Boot live interactive 3D architectural model right inside the homepage
+  const previewEl = container.querySelector('#home-3d-preview');
+  if (previewEl) {
+    homePreviewViewer = createDigitalTwinViewer(previewEl, { compact: true, lighting: 'dusk' });
+
+    container.querySelectorAll('.home-light-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.home-light-btn').forEach(b => {
+          b.classList.remove('bg-secondary', 'text-[#15120d]', 'font-medium');
+          b.classList.add('text-gray-300');
+        });
+        btn.classList.add('bg-secondary', 'text-[#15120d]', 'font-medium');
+        btn.classList.remove('text-gray-300');
+        homePreviewViewer?.setLighting(btn.getAttribute('data-light'));
+      });
+    });
+
+    let previewExploded = false;
+    const explodeBtn = container.querySelector('#home-explode-btn');
+    explodeBtn?.addEventListener('click', () => {
+      previewExploded = !previewExploded;
+      homePreviewViewer?.setExploded(previewExploded);
+      explodeBtn.classList.toggle('text-secondary', previewExploded);
+    });
+  }
 
   // Digital twin buttons
   const launchTwinBtn = container.querySelector('#home-launch-twin-btn');

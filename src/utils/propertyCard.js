@@ -7,7 +7,7 @@ export function renderPropertyCard(p) {
   const isFav = store.isFavorite(p.id);
 
   return `
-    <article class="glass-card rounded-lg overflow-hidden flex flex-col group">
+    <article class="glass-card tilt-3d rounded-lg overflow-hidden flex flex-col group reveal-up">
       <div class="relative aspect-[16/11] overflow-hidden bg-surface-high">
         <img src="${p.mainImage}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy">
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20"></div>

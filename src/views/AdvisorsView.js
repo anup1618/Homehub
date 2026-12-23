@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { advisors } from '../data/advisors.js';
+import { attachCardTilt } from '../utils/tilt3d.js';
 
 export function renderAdvisorsView(container) {
   const html = `
@@ -16,7 +17,7 @@ export function renderAdvisorsView(container) {
       <!-- Advisor Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
         ${advisors.map(adv => `
-          <div class="glass-panel-heavy rounded-3xl p-8 flex flex-col justify-between border border-white/10 hover:border-secondary/40 transition-all duration-300 group shadow-xl">
+          <div class="glass-panel-heavy tilt-3d rounded-lg p-8 flex flex-col justify-between border border-white/10 hover:border-secondary/40 transition-all duration-300 group">
             <div>
               <div class="relative w-32 h-32 mx-auto mb-6">
                 ${adv.image
@@ -106,6 +107,7 @@ export function renderAdvisorsView(container) {
   `;
 
   container.innerHTML = html;
+  attachCardTilt(container, '.tilt-3d');
 
   container.querySelectorAll('.advisor-schedule-btn').forEach(btn => {
     btn.addEventListener('click', () => {

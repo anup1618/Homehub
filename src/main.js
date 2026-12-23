@@ -4,7 +4,7 @@ import { initShaderBackground } from './components/ShaderBackground.js';
 import { renderNavbar } from './components/Navbar.js';
 import { renderModals } from './components/Modals.js';
 import { initConciergeChat } from './components/ConciergeChat.js';
-import { renderHomeView } from './views/HomeView.js';
+import { renderHomeView, destroyHomePreview } from './views/HomeView.js';
 import { renderBrowseView } from './views/BrowseView.js';
 import { renderPropertyDetailView } from './views/PropertyDetailView.js';
 import { renderDigitalTwinView } from './views/DigitalTwinView.js';
@@ -91,6 +91,9 @@ const VIEW_MAP = {
 };
 
 function renderCurrentView(container, route) {
+  if (route !== 'home') {
+    destroyHomePreview();
+  }
   const renderFn = VIEW_MAP[route] || renderHomeView;
   renderFn(container);
 }
