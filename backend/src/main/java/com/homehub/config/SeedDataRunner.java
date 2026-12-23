@@ -105,7 +105,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Dedicated cedar sauna, cold plunge, and screening room"
                 ),
                 List.of("Infinity Pool", "Smart Home", "Wine Cellar", "Private Spa", "Security Perimeter", "EV Fast Charging"),
-                "adv-claire", "A+ (98%)", "14.2 kW", "71 F Balanced", "12 Zones Active"
+                "adv-claire", "A+ (98%)", "14.2 kW", "71 F Balanced", "12 Zones Active",
+                34.1139, -118.4586,
+                List.of("Bel Air Country Club (8 min)", "Getty Center (12 min)", "UCLA Campus (10 min)", "LAX Airport (28 min)")
             ),
             buildProperty(
                 "prop-manhattan-skyline",
@@ -131,7 +133,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Full concierge, private dining, and 75-foot indoor lap pool"
                 ),
                 List.of("Private Elevator", "Smart Home", "Wine Cellar", "Concierge", "Heated Terrace", "Fitness Suite"),
-                "adv-david", "A (94%)", "Grid Tied", "69 F Balanced", "8 Zones Active"
+                "adv-david", "A (94%)", "Grid Tied", "69 F Balanced", "8 Zones Active",
+                40.7616, -73.9718,
+                List.of("Central Park South (4 min walk)", "Lexington Av / 59 St Subway (4 min)", "MoMA (7 min walk)", "LaGuardia Airport (24 min)")
             ),
             buildProperty(
                 "prop-miami-waterfront",
@@ -157,7 +161,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Roof terrace facing downtown Miami and sunset views"
                 ),
                 List.of("Deep Water Dock", "Infinity Pool", "Smart Home", "Rooftop Deck", "Spa", "Private Beach"),
-                "adv-claire", "A+ (99%)", "18.6 kW", "72 F Balanced", "16 Zones Active"
+                "adv-claire", "A+ (99%)", "18.6 kW", "72 F Balanced", "16 Zones Active",
+                25.7916, -80.1588,
+                List.of("Biscayne Bay Marina (2 min)", "Miami Design District (11 min)", "Lincoln Road (8 min)", "Miami Intl Airport (19 min)")
             ),
             buildProperty(
                 "prop-aspen-glass-sanctuary",
@@ -183,7 +189,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Stone-lined wine room and indoor lap pool"
                 ),
                 List.of("Ski Access", "Smart Home", "Geothermal Heating", "Indoor Pool", "Heated Driveway", "Wine Cellar"),
-                "adv-david", "A++ (100%)", "11.0 kW", "70 F Hydronic", "10 Zones Active"
+                "adv-david", "A++ (100%)", "11.0 kW", "70 F Hydronic", "10 Zones Active",
+                39.2055, -106.8240,
+                List.of("Aspen Mountain Gondola (7 min)", "Downtown Aspen Core (6 min)", "Rio Grande Trail (5 min)", "Aspen/Pitkin Airport (12 min)")
             ),
             buildProperty(
                 "prop-dubai-palm-sanctuary",
@@ -209,7 +217,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Subterranean parking gallery and wellness suite"
                 ),
                 List.of("Private Beach", "Infinity Pool", "Smart Home", "Auto Gallery", "Private Spa"),
-                "adv-nadia", "A+ (96%)", "24.5 kW", "68 F Chilled", "24 Zones Active"
+                "adv-nadia", "A+ (96%)", "24.5 kW", "68 F Chilled", "24 Zones Active",
+                25.1157, 55.1280,
+                List.of("Nakheel Mall & Monorail (6 min)", "Atlantis The Palm (9 min)", "Dubai Marina (15 min)", "DXB Airport (32 min)")
             ),
             buildProperty(
                 "prop-riviera-cliff-villa",
@@ -235,7 +245,9 @@ public class SeedDataRunner implements CommandLineRunner {
                     "Independent caretaker cottage and service entry"
                 ),
                 List.of("Private Cove", "Tennis Court", "Wine Cellar", "Infinity Pool", "Smart Home", "Staff Quarters"),
-                "adv-david", "A (97%)", "15.4 kW", "72 F Balanced", "14 Zones Active"
+                "adv-david", "A (97%)", "15.4 kW", "72 F Balanced", "14 Zones Active",
+                43.5535, 7.1319,
+                List.of("Plage de la Garoupe (4 min)", "Port Vauban Marina (9 min)", "Antibes Old Town (10 min)", "Nice Cote d'Azur Airport (25 min)")
             )
         ));
     }
@@ -245,7 +257,8 @@ public class SeedDataRunner implements CommandLineRunner {
         String neighborhood, String type, int beds, double baths, int sqft, String lotSize,
         int yearBuilt, String badge, boolean featured, double rating, String mainImage,
         List<String> gallery, String description, List<String> highlights, List<String> amenities,
-        String advisorId, String energy, String solar, String hvac, String security
+        String advisorId, String energy, String solar, String hvac, String security,
+        Double latitude, Double longitude, List<String> nearbyPlaces
     ) {
         Property p = new Property();
         p.setId(id);
@@ -276,6 +289,9 @@ public class SeedDataRunner implements CommandLineRunner {
         p.setSolarOutput(solar);
         p.setHvacStatus(hvac);
         p.setSecurityZones(security);
+        p.setLatitude(latitude);
+        p.setLongitude(longitude);
+        p.setNearbyPlaces(nearbyPlaces);
         return p;
     }
 }

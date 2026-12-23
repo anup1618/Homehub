@@ -51,6 +51,14 @@ npm run dev
 - Editorial matte palette: charcoal surface (`#121110`), stone panels (`#181715` / `#1C1A18`), warm brass accent (`#C6A56E`), paired with `Playfair Display` and `Montserrat`.
 - Production builds disable source maps (`sourcemap: false`), enforce security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `CSP`), and apply sliding-window per-IP rate limiting on `/api/*`.
 
+## Maps & Free Location Resources
+
+No paid Google Maps API key is required:
+- **Interactive Maps**: **OpenStreetMap** rendered with **Leaflet** (free, open-source tiles)
+- **Address Geocoding**: **OpenStreetMap Nominatim** (`ListPropertyView` resolves coordinates when submitting new listings)
+- **Live Nearby Places**: **OpenStreetMap Overpass API** (loads nearby schools, parks, restaurants, cafes, and transit within 1.5 km)
+- **Google Maps Links**: Every listing provides direct zero-key **Google Maps** & **Directions** links plus an **OpenStreetMap** link, generated automatically by the Java Spring Boot backend (`googleMapsUrl`, `openStreetMapUrl`)
+
 ## Stitch Asset Downloader (Optional)
 
 The original design assets downloader remains available via:

@@ -101,6 +101,14 @@ public class Property {
     @Column(length = 80)
     private String securityZones;
 
+    private Double latitude;
+    private Double longitude;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "property_nearby", joinColumns = @JoinColumn(name = "property_id"))
+    @Column(name = "nearby_place", length = 200)
+    private List<String> nearbyPlaces = new ArrayList<>();
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -170,6 +178,12 @@ public class Property {
     public void setHvacStatus(String hvacStatus) { this.hvacStatus = hvacStatus; }
     public String getSecurityZones() { return securityZones; }
     public void setSecurityZones(String securityZones) { this.securityZones = securityZones; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+    public List<String> getNearbyPlaces() { return nearbyPlaces; }
+    public void setNearbyPlaces(List<String> nearbyPlaces) { this.nearbyPlaces = nearbyPlaces; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

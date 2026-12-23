@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { dbService } from '../services/dbService.js';
+import { geocodeAddress } from '../services/mapService.js';
 import { sanitizeText, sanitizeEmail, sanitizePhone, sanitizeNumber } from '../utils/sanitize.js';
 
 export function renderListPropertyView(container) {
@@ -336,6 +337,13 @@ export function renderListPropertyView(container) {
           formData.price = val.estimatedValue;
           formData.priceFormatted = `$${val.estimatedValue.toLocaleString()}`;
           formData.title = `${formData.type} at ${formData.address || 'Beverly Hills'}`;
+
+          // Free geocoding via OpenStreetMap Nominatim (no API key required)
+          const geo = await geocodeAddress(`${formData.address} ${formData.city}`);
+          if (geo) {
+            formData.latitude = geo.latitude;
+            formData.longitude = geo.longitude;
+          }
 
           await store.submitListing(formData);
           store.addToast('Listing successfully submitted and registered in database!', 'success');

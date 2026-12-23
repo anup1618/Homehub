@@ -35,6 +35,9 @@ export const properties = [
     amenities: ["Infinity Pool", "Smart Home", "Wine Cellar", "Private Spa", "Security Perimeter", "EV Fast Charging"],
     advisorId: "adv-claire",
     digitalTwinAvailable: true,
+    latitude: 34.1139,
+    longitude: -118.4586,
+    nearbyPlaces: ["Bel Air Country Club (8 min)", "Getty Center (12 min)", "UCLA Campus (10 min)", "LAX Airport (28 min)"],
     telemetry: {
       energyEfficiency: "A+ (98%)",
       solarOutput: "14.2 kW",
@@ -77,6 +80,9 @@ export const properties = [
     amenities: ["Private Elevator", "Smart Home", "Wine Cellar", "Concierge", "Heated Terrace", "Fitness Suite"],
     advisorId: "adv-david",
     digitalTwinAvailable: true,
+    latitude: 40.7616,
+    longitude: -73.9718,
+    nearbyPlaces: ["Central Park South (4 min walk)", "Lexington Av / 59 St Subway (4 min)", "MoMA (7 min walk)", "LaGuardia Airport (24 min)"],
     telemetry: {
       energyEfficiency: "A (94%)",
       solarOutput: "Grid Tied",
@@ -119,6 +125,9 @@ export const properties = [
     amenities: ["Deep Water Dock", "Infinity Pool", "Smart Home", "Rooftop Deck", "Spa", "Private Beach"],
     advisorId: "adv-claire",
     digitalTwinAvailable: true,
+    latitude: 25.7916,
+    longitude: -80.1588,
+    nearbyPlaces: ["Biscayne Bay Marina (2 min)", "Miami Design District (11 min)", "Lincoln Road (8 min)", "Miami Intl Airport (19 min)"],
     telemetry: {
       energyEfficiency: "A+ (99%)",
       solarOutput: "18.6 kW",
@@ -161,6 +170,9 @@ export const properties = [
     amenities: ["Ski Access", "Smart Home", "Geothermal Heating", "Indoor Pool", "Heated Driveway", "Wine Cellar"],
     advisorId: "adv-david",
     digitalTwinAvailable: true,
+    latitude: 39.2055,
+    longitude: -106.8240,
+    nearbyPlaces: ["Aspen Mountain Gondola (7 min)", "Downtown Aspen Core (6 min)", "Rio Grande Trail (5 min)", "Aspen/Pitkin Airport (12 min)"],
     telemetry: {
       energyEfficiency: "A++ (100%)",
       solarOutput: "11.0 kW",
@@ -203,6 +215,9 @@ export const properties = [
     amenities: ["Private Beach", "Infinity Pool", "Smart Home", "Auto Gallery", "Private Spa"],
     advisorId: "adv-nadia",
     digitalTwinAvailable: true,
+    latitude: 25.1157,
+    longitude: 55.1280,
+    nearbyPlaces: ["Nakheel Mall & Monorail (6 min)", "Atlantis The Palm (9 min)", "Dubai Marina (15 min)", "DXB Airport (32 min)"],
     telemetry: {
       energyEfficiency: "A+ (96%)",
       solarOutput: "24.5 kW",
@@ -245,6 +260,9 @@ export const properties = [
     amenities: ["Private Cove", "Tennis Court", "Wine Cellar", "Infinity Pool", "Smart Home", "Staff Quarters"],
     advisorId: "adv-david",
     digitalTwinAvailable: true,
+    latitude: 43.5535,
+    longitude: 7.1319,
+    nearbyPlaces: ["Plage de la Garoupe (4 min)", "Port Vauban Marina (9 min)", "Antibes Old Town (10 min)", "Nice Cote d'Azur Airport (25 min)"],
     telemetry: {
       energyEfficiency: "A (97%)",
       solarOutput: "15.4 kW",

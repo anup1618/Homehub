@@ -49,6 +49,12 @@ public final class PropertyDtos {
         String advisorId,
         boolean digitalTwinAvailable,
         TelemetryDto telemetry,
+        Double latitude,
+        Double longitude,
+        String googleMapsUrl,
+        String openStreetMapUrl,
+        String mapProvider,
+        List<String> nearbyPlaces,
         Instant createdAt
     ) {}
 
@@ -101,6 +107,8 @@ public final class PropertyDtos {
         String mainImage,
 
         List<String> amenities,
-        List<String> highlights
+        List<String> highlights,
+        Double latitude,
+        Double longitude
     ) {}
 }

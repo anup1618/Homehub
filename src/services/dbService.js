@@ -59,7 +59,9 @@ export const dbService = {
       yearBuilt: Number(propertyData.yearBuilt) || 2024,
       description: propertyData.description || 'Privately represented residence.',
       mainImage: propertyData.mainImage || '',
-      amenities: propertyData.amenities || []
+      amenities: propertyData.amenities || [],
+      latitude: typeof propertyData.latitude === 'number' ? propertyData.latitude : null,
+      longitude: typeof propertyData.longitude === 'number' ? propertyData.longitude : null
     };
 
     try {

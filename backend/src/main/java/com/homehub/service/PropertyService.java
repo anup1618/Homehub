@@ -9,6 +9,8 @@ import com.homehub.repository.PropertyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -104,6 +106,9 @@ public class PropertyService {
         property.setSolarOutput("Pending Review");
         property.setHvacStatus("Standard Multi-Zone");
         property.setSecurityZones("Private Perimeter");
+        property.setLatitude(req.latitude());
+        property.setLongitude(req.longitude());
+        property.setNearbyPlaces(List.of("Open in map to view nearby schools, parks, and transit"));
 
         return toResponse(propertyRepository.save(property));
     }
@@ -144,6 +149,8 @@ public class PropertyService {
     public PropertyResponse toResponse(Property p) {
         NumberFormat fmt = NumberFormat.getCurrencyInstance(Locale.US);
         fmt.setMaximumFractionDigits(0);
+        String googleMapsUrl = buildGoogleMapsUrl(p);
+        String osmUrl = buildOpenStreetMapUrl(p);
         return new PropertyResponse(
             p.getId(),
             p.getTitle(),
@@ -171,7 +178,30 @@ public class PropertyService {
             p.getAdvisorId(),
             p.isDigitalTwinAvailable(),
             new TelemetryDto(p.getEnergyEfficiency(), p.getSolarOutput(), p.getHvacStatus(), p.getSecurityZones()),
+            p.getLatitude(),
+            p.getLongitude(),
+            googleMapsUrl,
+            osmUrl,
+            "OpenStreetMap (Leaflet) + Google Maps Links",
+            List.copyOf(p.getNearbyPlaces()),
             p.getCreatedAt()
         );
+    }
+
+    private String buildGoogleMapsUrl(Property p) {
+        if (p.getLatitude() != null && p.getLongitude() != null) {
+            return "https://www.google.com/maps/search/?api=1&query=" + p.getLatitude() + "," + p.getLongitude();
+        }
+        String encoded = URLEncoder.encode(p.getLocation() != null ? p.getLocation() : p.getCity(), StandardCharsets.UTF_8);
+        return "https://www.google.com/maps/search/?api=1&query=" + encoded;
+    }
+
+    private String buildOpenStreetMapUrl(Property p) {
+        if (p.getLatitude() != null && p.getLongitude() != null) {
+            return "https://www.openstreetmap.org/?mlat=" + p.getLatitude() + "&mlon=" + p.getLongitude()
+                + "#map=15/" + p.getLatitude() + "/" + p.getLongitude();
+        }
+        String encoded = URLEncoder.encode(p.getLocation() != null ? p.getLocation() : p.getCity(), StandardCharsets.UTF_8);
+        return "https://www.openstreetmap.org/search?query=" + encoded;
     }
 }

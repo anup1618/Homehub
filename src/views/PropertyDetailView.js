@@ -1,5 +1,8 @@
 import { store } from '../store.js';
 import { advisors } from '../data/advisors.js';
+import { mountPropertyMap } from '../components/PropertyMap.js';
+import { buildGoogleMapsUrl, buildGoogleMapsDirectionsUrl, buildOpenStreetMapUrl, fetchNearbyPlaces } from '../services/mapService.js';
+import { escapeHtml } from '../utils/sanitize.js';
 
 export function renderPropertyDetailView(container) {
   const prop = store.getSelectedProperty();
@@ -158,6 +161,47 @@ export function renderPropertyDetailView(container) {
             </div>
           </div>
 
+          <!-- Location & Free Map -->
+          <div class="glass-panel p-8 rounded-lg border border-white/10 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-secondary text-[10px] font-semibold uppercase tracking-[0.18em]">Location &amp; Neighborhood</span>
+                <h3 class="font-display text-2xl font-medium text-white">${escapeHtml(prop.neighborhood || prop.city)}</h3>
+                <p class="text-xs text-gray-400 mt-0.5">${escapeHtml(prop.location)}${typeof prop.latitude === 'number' ? ` · ${prop.latitude.toFixed(4)}, ${prop.longitude.toFixed(4)}` : ''}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <a href="${buildGoogleMapsUrl(prop)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-3.5 py-2 text-[10px] font-semibold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">open_in_new</span> Google Maps
+                </a>
+                <a href="${buildGoogleMapsDirectionsUrl(prop)}" target="_blank" rel="noopener noreferrer" class="btn-glass px-3.5 py-2 text-[10px] font-medium inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">directions</span> Directions
+                </a>
+                <a href="${buildOpenStreetMapUrl(prop)}" target="_blank" rel="noopener noreferrer" class="btn-glass px-3.5 py-2 text-[10px] font-medium inline-flex items-center gap-1">
+                  OpenStreetMap
+                </a>
+              </div>
+            </div>
+
+            <div id="detail-property-map" class="w-full h-[300px] rounded-md overflow-hidden border border-white/10 bg-surface-high"></div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.16em] text-gray-400 font-medium mb-2.5">Key Nearby Landmarks</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(prop.nearbyPlaces || []).map(place => `
+                  <div class="flex items-center gap-2.5 p-2.5 rounded bg-surface-high border border-white/5 text-xs text-primary/90">
+                    <span class="material-symbols-outlined text-[15px] text-secondary">place</span>
+                    <span>${escapeHtml(place)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="detail-live-pois" class="pt-3 border-t border-white/10">
+              <p class="text-[10px] uppercase tracking-[0.16em] text-gray-400 font-medium mb-2">Live Nearby Places (OpenStreetMap Overpass — Free)</p>
+              <p class="text-xs text-gray-500">Loading schools, parks, dining, and transit within 1.5 km...</p>
+            </div>
+          </div>
+
           <!-- Mortgage Calculator -->
           <div class="glass-panel p-8 rounded-3xl border border-white/10 space-y-6" id="mortgage-calculator-box">
             <div class="flex justify-between items-center pb-3 border-b border-white/10">
@@ -206,10 +250,10 @@ export function renderPropertyDetailView(container) {
           <!-- Advisor Card -->
           <div class="glass-panel-heavy p-6 rounded-3xl border border-white/10 space-y-5 text-center shadow-2xl">
             <div class="relative w-24 h-24 mx-auto">
-              <img src="${advisor.image}" alt="${advisor.name}" class="w-full h-full object-cover rounded-full border-2 border-secondary/60 p-1" loading="lazy">
-              <div class="absolute bottom-0 right-0 p-1 rounded-full bg-secondary text-black shadow-lg">
-                <span class="material-symbols-outlined text-xs">verified</span>
-              </div>
+              ${advisor.image
+                ? `<img src="${advisor.image}" alt="${advisor.name}" class="w-full h-full object-cover rounded-full border border-secondary/50 p-0.5" loading="lazy">`
+                : `<div class="w-full h-full rounded-full border border-secondary/40 bg-surface-high flex items-center justify-center font-display text-2xl text-secondary">${advisor.name.split(' ').map(n => n[0]).join('')}</div>`
+              }
             </div>
 
             <div>
@@ -233,7 +277,7 @@ export function renderPropertyDetailView(container) {
           <div class="glass-panel p-6 rounded-3xl border border-secondary/20 space-y-4">
             <div class="flex items-center gap-2 text-secondary">
               <span class="material-symbols-outlined text-base">sensors</span>
-              <h4 class="text-xs font-bold uppercase tracking-widest">Live IoT Data</h4>
+              <h4 class="text-xs font-semibold uppercase tracking-widest">Building Systems</h4>
             </div>
 
             <div class="space-y-2.5 text-xs">
@@ -334,4 +378,36 @@ export function renderPropertyDetailView(container) {
 
   const contactAdvBtn = container.querySelector('#sidebar-contact-advisor-btn');
   if (contactAdvBtn) contactAdvBtn.addEventListener('click', () => store.openModal('contact-advisor', { advisor }));
+
+  // Mount free interactive OpenStreetMap / Leaflet map
+  mountPropertyMap('detail-property-map', [prop], { zoom: 14 });
+
+  // Load free live nearby POIs via OpenStreetMap Overpass API
+  const livePoiBox = container.querySelector('#detail-live-pois');
+  if (livePoiBox && typeof prop.latitude === 'number' && typeof prop.longitude === 'number') {
+    fetchNearbyPlaces(prop.latitude, prop.longitude).then(items => {
+      if (!livePoiBox.isConnected) return;
+      if (!items.length) {
+        livePoiBox.innerHTML = `
+          <p class="text-[10px] uppercase tracking-[0.16em] text-gray-400 font-medium mb-1">Nearby Amenities (OpenStreetMap)</p>
+          <p class="text-xs text-gray-500">Live Overpass data is unavailable right now — use the Google Maps or OpenStreetMap links above to explore the area.</p>
+        `;
+        return;
+      }
+      livePoiBox.innerHTML = `
+        <p class="text-[10px] uppercase tracking-[0.16em] text-gray-400 font-medium mb-2.5">Live Nearby Places (OpenStreetMap)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${items.map(item => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded bg-surface-high/70 border border-white/5 text-xs">
+              <div class="min-w-0">
+                <p class="text-white truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[10px] text-gray-400">${escapeHtml(item.category)}</p>
+              </div>
+              <span class="text-[10px] text-secondary shrink-0">${escapeHtml(item.distance)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    });
+  }
 }

@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { renderPropertyCard, wirePropertyCardEvents } from '../utils/propertyCard.js';
+import { mountPropertyMap } from '../components/PropertyMap.js';
 
 export function renderBrowseView(container) {
   const filteredList = store.getFilteredProperties();
@@ -47,7 +48,7 @@ export function renderBrowseView(container) {
             <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Property Type</label>
             <div class="grid grid-cols-2 gap-2">
               ${['All', 'Villa', 'Penthouse', 'Waterfront', 'Modern Estate'].map(t => `
-                <button class="type-filter-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all text-center ${filters.type === t ? 'bg-secondary text-black font-bold border-secondary shadow-[0_0_15px_rgba(68,226,205,0.3)]' : 'bg-surface-high/60 text-gray-300 border-white/5 hover:border-secondary/30'}" data-type="${t}">
+                <button class="type-filter-btn px-3 py-2 rounded-md text-xs font-medium border transition-colors text-center ${filters.type === t ? 'bg-secondary text-[#15120d] font-semibold border-secondary' : 'bg-surface-high/60 text-gray-300 border-white/5 hover:border-secondary/30'}" data-type="${t}">
                   ${t}
                 </button>
               `).join('')}
@@ -90,8 +91,20 @@ export function renderBrowseView(container) {
           </div>
         </div>
 
-        <!-- Property Grid -->
-        <div class="lg:col-span-8">
+        <!-- Map + Property Grid -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="glass-panel-heavy rounded-lg border border-white/10 overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs text-primary/90">
+                <span class="material-symbols-outlined text-base text-secondary">map</span>
+                <span class="font-medium">Interactive Map</span>
+                <span class="text-[10px] text-gray-400">OpenStreetMap (free, no API key)</span>
+              </div>
+              <span class="text-[10px] uppercase tracking-wider text-secondary">${filteredList.length} Pins</span>
+            </div>
+            <div id="browse-properties-map" class="w-full h-[260px] bg-surface-high"></div>
+          </div>
+
           ${filteredList.length === 0 ? `
             <div class="glass-panel rounded-3xl p-16 text-center border-white/10">
               <span class="material-symbols-outlined text-6xl text-gray-600 mb-3">search_off</span>
@@ -143,4 +156,10 @@ export function renderBrowseView(container) {
 
   // Property card events (shared utility)
   wirePropertyCardEvents(container);
+
+  // Mount free OpenStreetMap / Leaflet map for all matching listings
+  mountPropertyMap('browse-properties-map', filteredList, {
+    zoom: 2,
+    onSelectProperty: id => store.setRoute('property-detail', id)
+  });
 }
